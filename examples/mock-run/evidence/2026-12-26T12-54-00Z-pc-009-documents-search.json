@@ -1,0 +1,36 @@
+{
+  "call_id": "pc-009",
+  "at": "2026-12-26T12:54:00Z",
+  "step": "documents.search",
+  "method": "POST",
+  "path": "/indexes/krampus/namespaces/y2023/documents/search",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {
+    "namespace": "y2023",
+    "query": "N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger",
+    "score_by": [
+      "text",
+      "embed"
+    ],
+    "fusion": "rrf",
+    "top_k": 5,
+    "filter": {
+      "repo": {
+        "$eq": "mg-mg-mg/krampus"
+      }
+    }
+  },
+  "http_status": 200,
+  "latency_ms": 0,
+  "response_digest": {
+    "match_count": 0,
+    "top": []
+  },
+  "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-009-documents-search.json",
+  "attempts": 1,
+  "retries": 0,
+  "failure_kind": "ok",
+  "redacted": true,
+  "response_preview": "{\"matches\":[],\"usage\":{\"read_units\":1}}"
+}

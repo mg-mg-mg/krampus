@@ -1,13 +1,13 @@
 {
   "schema": "krampus.ledger.v3",
   "ledger_version": 2,
-  "generated_at": "2026-12-26T08:18:14.545Z",
+  "generated_at": "2026-12-26T12:54:00.246Z",
   "run": {
-    "id": "run-20261226-1718",
+    "id": "run-20261226-2154",
     "trigger": "forgive",
     "sprite": "mock-local",
-    "started_at": "2026-12-26T08:18:14.545Z",
-    "finished_at": "2026-12-26T08:18:14.545Z",
+    "started_at": "2026-12-26T12:54:00.246Z",
+    "finished_at": "2026-12-26T12:54:00.246Z",
     "duration_ms": 0,
     "steps": [
       {
@@ -26,14 +26,40 @@
         "ok": true
       }
     ],
-    "next_run_at": "2026-12-26T14:59:00.000Z"
+    "next_run_at": "2026-12-26T14:59:00.000Z",
+    "adapters": [
+      {
+        "provider": "github",
+        "state": "ok",
+        "transport": "mock-fixture",
+        "requests": 0,
+        "retries": 0,
+        "failures": 0,
+        "last_status": null,
+        "last_error": null,
+        "rate_limit_remaining": null,
+        "note": "local fixture — no network call"
+      },
+      {
+        "provider": "pinecone",
+        "state": "ok",
+        "transport": "mock-gateway",
+        "requests": 1,
+        "retries": 0,
+        "failures": 0,
+        "last_status": 202,
+        "last_error": null,
+        "rate_limit_remaining": null,
+        "note": "1 mock gateway call — no network call"
+      }
+    ]
   },
   "ruleset": {
     "version": "2026.12.1"
   },
   "receipt": {
     "id": "receipt-2026-12-26",
-    "issued_at": "2026-12-26T08:18:14.545Z",
+    "issued_at": "2026-12-26T12:54:00.246Z",
     "hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
     "counts": {
       "naughty": 3,
@@ -124,7 +150,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -188,7 +214,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -258,12 +284,12 @@
       },
       "status": "forgiven",
       "forgiven": {
-        "at": "2026-12-26T08:18:14.545Z",
-        "checkpoint_id": "cp-20261226-081814-2",
+        "at": "2026-12-26T12:54:00.246Z",
+        "checkpoint_id": "cp-20261226-125400-2",
         "count": 1
       },
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -328,7 +354,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -373,7 +399,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -416,7 +442,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -431,7 +457,7 @@
         "anchor": null,
         "created_at": "2025-02-02T09:00:00Z",
         "last_activity_at": "2026-12-20T09:00:00Z",
-        "age_days": 691
+        "age_days": 692
       },
       "rule_check": {
         "predicate": "commits_in_audit_year>=5",
@@ -457,7 +483,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     },
@@ -472,7 +498,7 @@
         "anchor": null,
         "created_at": "2026-11-20T09:00:00Z",
         "last_activity_at": "2026-12-24T09:00:00Z",
-        "age_days": 35
+        "age_days": 36
       },
       "rule_check": {
         "predicate": "created_at in auditYear",
@@ -499,7 +525,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T08:18:14.385Z",
+        "checked_at": "2026-12-26T12:54:00.021Z",
         "http_status": 200
       }
     }
@@ -516,7 +542,7 @@
       "code": "fork_repo",
       "rule_id": "X05",
       "reason": "Fork — Rule N4 excludes forks on purpose.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:commit:77aa10b",
@@ -529,7 +555,7 @@
       "code": "generated_or_vendored",
       "rule_id": "X11",
       "reason": "TODO in node_modules/left-pad/index.js — generated text, not a promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:commit:88bb20c",
@@ -542,7 +568,7 @@
       "code": "no_permalink",
       "rule_id": "X12",
       "reason": "No permalink to cite → no receipt. Never a verdict without a link.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:12",
@@ -555,7 +581,7 @@
       "code": "closed_by_author",
       "rule_id": "X03",
       "reason": "Issue #12 was closed by its author the same day.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:20",
@@ -568,7 +594,7 @@
       "code": "below_threshold",
       "rule_id": "X08",
       "reason": "Open issue has been idle for 4 days — under the 30-day line (Rule N2).",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:21",
@@ -581,7 +607,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-10-01 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:22",
@@ -594,7 +620,7 @@
       "code": "bot_authored",
       "rule_id": "X04",
       "reason": "Opened by dependabot[bot] — not your promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:9",
@@ -607,7 +633,7 @@
       "code": "closed_duplicate",
       "rule_id": "X02",
       "reason": "Issue #9 was closed as a duplicate of #4 on 2026-02-03.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:12",
@@ -620,7 +646,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-12-28 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:17",
@@ -633,7 +659,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2024-11-10 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:31",
@@ -646,7 +672,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-11-20 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:40",
@@ -659,7 +685,7 @@
       "code": "bot_authored",
       "rule_id": "X04",
       "reason": "Opened by dependabot[bot] — not your promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:41",
@@ -672,7 +698,7 @@
       "code": "closed_wontfix",
       "rule_id": "X01",
       "reason": "PR #41 was closed as not planned on 2026-03-02 — a decision, not a broken promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:42",
@@ -685,7 +711,7 @@
       "code": "already_forgiven",
       "rule_id": "X10",
       "reason": "Forgiven on 2026-12-26 — see the forgive log, not the Naughty list.",
-      "decided_at": "2026-12-26T08:18:14.545Z"
+      "decided_at": "2026-12-26T12:54:00.246Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:45",
@@ -698,7 +724,7 @@
       "code": "below_threshold",
       "rule_id": "X08",
       "reason": "Open PR is 3 days old — under the 7-day line (Rule N1).",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:46",
@@ -711,7 +737,7 @@
       "code": "draft_pr",
       "rule_id": "X13",
       "reason": "Draft PR — still work in progress, not yet a promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:48",
@@ -724,7 +750,7 @@
       "code": "closed_by_author",
       "rule_id": "X03",
       "reason": "PR #48 was closed by its author on 2026-10-10 — a decision, not a broken promise.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/old-archive:repo:repo",
@@ -737,7 +763,7 @@
       "code": "archived_repo",
       "rule_id": "X06",
       "reason": "Repository archived on 2026-05-01 — a deliberate decision.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     },
     {
       "id": "x:mg-mg-mg/secret-thing:repo:forbidden-https://github.com/mg-mg-mg/secret-thing",
@@ -750,31 +776,31 @@
       "code": "private_or_forbidden",
       "rule_id": "X07",
       "reason": "Not visible through the GitHub connector (403). Not counted.",
-      "decided_at": "2026-12-26T08:18:14.383Z"
+      "decided_at": "2026-12-26T12:54:00.018Z"
     }
   ],
   "forgiveness_log": [
     {
       "id": "fg-001",
       "item_id": "n:mg-mg-mg/krampus:pr:42",
-      "at": "2026-12-26T08:18:14.443Z",
+      "at": "2026-12-26T12:54:00.131Z",
       "ledger_version_before": 1,
       "ledger_version_after": 2,
       "before_hash": "sha256:6b7589d4cec49d2409a5ea7e19183cf72748503fd95f4b5a239bdc92c0328776",
       "after_hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
-      "checkpoint_id": "cp-20261226-081814",
+      "checkpoint_id": "cp-20261226-125400",
       "pinecone_call_id": "pc-018",
       "note": "Forgiven · status \"forgiven\" upserted to y2026 · forgiven_count 1"
     },
     {
       "id": "fg-002",
       "item_id": "n:mg-mg-mg/krampus:pr:42",
-      "at": "2026-12-26T08:18:14.545Z",
+      "at": "2026-12-26T12:54:00.246Z",
       "ledger_version_before": 1,
       "ledger_version_after": 2,
       "before_hash": "sha256:6b7589d4cec49d2409a5ea7e19183cf72748503fd95f4b5a239bdc92c0328776",
       "after_hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
-      "checkpoint_id": "cp-20261226-081814-2",
+      "checkpoint_id": "cp-20261226-125400-2",
       "pinecone_call_id": "pc-019",
       "note": "Forgiven · status \"forgiven\" upserted to y2026 · forgiven_count 1"
     }
@@ -815,7 +841,7 @@
     }
   },
   "self_verification": {
-    "computed_at": "2026-12-26T08:18:14.545Z",
+    "computed_at": "2026-12-26T12:54:00.246Z",
     "checks": [
       {
         "id": "SV1",
@@ -903,7 +929,7 @@
   "pinecone_calls": [
     {
       "call_id": "pc-001",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "indexes.list",
       "method": "GET",
       "path": "/indexes",
@@ -913,11 +939,14 @@
       "http_status": 200,
       "latency_ms": 0,
       "response_digest": {},
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-001-indexes-list.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-001-indexes-list.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-002",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "indexes.create",
       "method": "POST",
       "path": "/indexes",
@@ -927,11 +956,14 @@
       "http_status": 201,
       "latency_ms": 0,
       "response_digest": {},
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-002-indexes-create.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-002-indexes-create.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-003",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/upsert",
@@ -947,11 +979,14 @@
         "upserted_count": 2,
         "embed_total_tokens": 113
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-003-documents-upsert.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-003-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-004",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/upsert",
@@ -967,11 +1002,14 @@
         "upserted_count": 2,
         "embed_total_tokens": 101
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-004-documents-upsert.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-004-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-005",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -987,11 +1025,14 @@
         "upserted_count": 8,
         "embed_total_tokens": 412
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-005-documents-upsert.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-005-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-006",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1018,11 +1059,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-006-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-006-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-007",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1044,7 +1088,7 @@
         }
       },
       "http_status": 200,
-      "latency_ms": 0,
+      "latency_ms": 1,
       "response_digest": {
         "match_count": 2,
         "top": [
@@ -1058,11 +1102,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-007-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-007-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-008",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1098,11 +1145,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-008-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-008-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-009",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1129,11 +1179,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-009-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-009-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-010",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1155,7 +1208,7 @@
         }
       },
       "http_status": 200,
-      "latency_ms": 0,
+      "latency_ms": 7,
       "response_digest": {
         "match_count": 2,
         "top": [
@@ -1169,11 +1222,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-010-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-010-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-011",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1209,11 +1265,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-011-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-011-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-012",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1240,11 +1299,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-012-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-012-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-013",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1280,11 +1342,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-013-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-013-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-014",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1320,11 +1385,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-014-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-014-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-015",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1351,11 +1419,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-015-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-015-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-016",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1382,11 +1453,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-016-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-016-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-017",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1413,11 +1487,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-017-documents-search.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-017-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-018",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.upsert.forgive",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -1433,11 +1510,14 @@
         "upserted_count": 1,
         "embed_total_tokens": 54
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-018-documents-upsert-forgive.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-018-documents-upsert-forgive.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     },
     {
       "call_id": "pc-019",
-      "at": "2026-12-26T08:18:14Z",
+      "at": "2026-12-26T12:54:00Z",
       "step": "documents.upsert.forgive",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -1453,39 +1533,42 @@
         "upserted_count": 1,
         "embed_total_tokens": 54
       },
-      "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-019-documents-upsert-forgive.json"
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-019-documents-upsert-forgive.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
     }
   ],
   "checkpoints": [
     {
-      "checkpoint_id": "cp-20261226-081814",
-      "at": "2026-12-26T08:18:14.443Z",
+      "checkpoint_id": "cp-20261226-125400",
+      "at": "2026-12-26T12:54:00.131Z",
       "kind": "pre-forgive",
       "ledger_version_before": 1,
-      "ledger_sha256_before": "607256612cbb80d8d1fb25f1a5695fc840192adc76033bff3c394f8516f96577",
+      "ledger_sha256_before": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
       "ledger_version_after": 2,
-      "ledger_sha256_after": "10c739bcfd9d18d7a1e83d74a694a12fed67bc074cd9dd745db7191a6c1cb325",
-      "restorable_by": "krampus undo forgive cp-20261226-081814"
+      "ledger_sha256_after": "3128179188f1de538dc2862ef3eb7103f7c075944e025cbcf2de3a32ff61ad55",
+      "restorable_by": "krampus undo forgive cp-20261226-125400"
     },
     {
-      "checkpoint_id": "cp-20261226-081814",
-      "at": "2026-12-26T08:18:14.503Z",
+      "checkpoint_id": "cp-20261226-125400",
+      "at": "2026-12-26T12:54:00.196Z",
       "kind": "undo-forgive",
       "ledger_version_before": 2,
-      "ledger_sha256_before": "10c739bcfd9d18d7a1e83d74a694a12fed67bc074cd9dd745db7191a6c1cb325",
+      "ledger_sha256_before": "3128179188f1de538dc2862ef3eb7103f7c075944e025cbcf2de3a32ff61ad55",
       "ledger_version_after": 1,
-      "ledger_sha256_after": "607256612cbb80d8d1fb25f1a5695fc840192adc76033bff3c394f8516f96577",
-      "restorable_by": "krampus undo forgive cp-20261226-081814"
+      "ledger_sha256_after": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
+      "restorable_by": "krampus undo forgive cp-20261226-125400"
     },
     {
-      "checkpoint_id": "cp-20261226-081814-2",
-      "at": "2026-12-26T08:18:14.545Z",
+      "checkpoint_id": "cp-20261226-125400-2",
+      "at": "2026-12-26T12:54:00.246Z",
       "kind": "pre-forgive",
       "ledger_version_before": 1,
-      "ledger_sha256_before": "607256612cbb80d8d1fb25f1a5695fc840192adc76033bff3c394f8516f96577",
+      "ledger_sha256_before": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
       "ledger_version_after": 2,
-      "ledger_sha256_after": "39158b4787a51de242ff7453726a150a8d64247d736289d322d6bb29f06708aa",
-      "restorable_by": "krampus undo forgive cp-20261226-081814-2"
+      "ledger_sha256_after": "2c20ce05248372228ddd6b4691622bcf737aa0ee5b2cac3f84c65acd8c036b07",
+      "restorable_by": "krampus undo forgive cp-20261226-125400-2"
     }
   ]
 }

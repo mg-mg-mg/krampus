@@ -5,73 +5,70 @@
 
 import { PINECONE_API_VERSION } from "./recorder.ts";
 import type { HttpTransport, TransportResult } from "./pinecone-api.ts";
+import {
+  DEFAULT_RETRY_POLICY,
+  resilientFetch,
+  type AdapterStatusTracker,
+  type ResilientFetchOptions,
+  type RetryPolicy,
+} from "./resilience.ts";
 
-export interface GatewayTransportOptions {
+export interface GitHubGatewayClientOptions extends Pick<ResilientFetchOptions, "fetchImpl" | "sleep" | "onRetry"> {
   gatewayBaseUrl: string;
+  policy?: Partial<RetryPolicy>;
+  tracker?: AdapterStatusTracker;
+}
+
+export interface GatewayTransportOptions extends GitHubGatewayClientOptions {
   apiVersion?: string;
-  fetchImpl?: typeof fetch;
 }
 
 export class SpritesPineconeTransport implements HttpTransport {
   private readonly baseUrl: string;
   private readonly apiVersion: string;
-  private readonly fetchImpl: typeof fetch;
+  private readonly options: GatewayTransportOptions;
 
   constructor(options: GatewayTransportOptions) {
     this.baseUrl = options.gatewayBaseUrl.replace(/\/+$/, "");
     this.apiVersion = options.apiVersion ?? PINECONE_API_VERSION;
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.options = options;
   }
 
   async send(method: "GET" | "POST", path: string, body: unknown): Promise<TransportResult> {
-    const headers: Record<string, string> = { "X-Pinecone-Api-Version": this.apiVersion };
-    const init: RequestInit = { method, headers };
-    if (body !== undefined) {
-      headers["Content-Type"] = "application/json";
-      init.body = JSON.stringify(body);
-    }
-    const started = performance.now();
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, init);
-    const text = await response.text();
-    let json: unknown = null;
-    try {
-      json = text.length > 0 ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-    return { status: response.status, latencyMs: Math.max(0, Math.round(performance.now() - started)), text, json };
+    const result = await resilientFetch({
+      ...this.options,
+      policy: { ...DEFAULT_RETRY_POLICY, timeoutMs: 20000, ...this.options.policy },
+      method,
+      url: this.baseUrl + path,
+      body,
+      headers: { "X-Pinecone-Api-Version": this.apiVersion },
+    });
+    this.options.tracker?.record(result);
+    return result;
   }
-}
-
-export interface GitHubGatewayClientOptions {
-  gatewayBaseUrl: string;
-  fetchImpl?: typeof fetch;
 }
 
 /** GET-only client for the GitHub OAuth connector on the Sprites gateway. */
 export class GitHubGatewayClient {
   private readonly baseUrl: string;
-  private readonly fetchImpl: typeof fetch;
+  private readonly options: GitHubGatewayClientOptions;
 
   constructor(options: GitHubGatewayClientOptions) {
     this.baseUrl = options.gatewayBaseUrl.replace(/\/+$/, "");
-    this.fetchImpl = options.fetchImpl ?? fetch;
+    this.options = options;
   }
 
   async get(path: string): Promise<TransportResult> {
-    const started = performance.now();
-    const response = await this.fetchImpl(`${this.baseUrl}${path}`, {
+    const result = await resilientFetch({
+      ...this.options,
+      policy: { ...DEFAULT_RETRY_POLICY, ...this.options.policy },
+      stopOnQuotaExhaustion: true,
       method: "GET",
+      url: this.baseUrl + path,
       headers: { Accept: "application/vnd.github+json" },
     });
-    const text = await response.text();
-    let json: unknown = null;
-    try {
-      json = text.length > 0 ? JSON.parse(text) : null;
-    } catch {
-      json = null;
-    }
-    return { status: response.status, latencyMs: Math.max(0, Math.round(performance.now() - started)), text, json };
+    this.options.tracker?.record(result);
+    return result;
   }
 }
 

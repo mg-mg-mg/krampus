@@ -109,6 +109,8 @@ const pineconeCallSchema = z.object({
     "documents.upsert",
     "documents.search",
     "documents.upsert.forgive",
+    "vectors.indexes.list",
+    "vectors.indexes.create",
     "vectors.upsert",
     "vectors.query",
   ]),
@@ -126,6 +128,21 @@ const pineconeCallSchema = z.object({
     filter: z.record(z.string(), z.unknown()).optional(),
   }),
   http_status: z.number(),
+  attempts: z.int().positive().optional(),
+  retries: z.int().nonnegative().optional(),
+  failure_kind: z
+    .enum([
+      "ok",
+      "rate_limited",
+      "unauthorized",
+      "forbidden",
+      "not_found",
+      "server_error",
+      "timeout",
+      "network",
+      "invalid_response",
+    ])
+    .optional(),
   latency_ms: z.number(),
   response_digest: z.object({
     upserted_count: z.number().optional(),
@@ -182,6 +199,22 @@ export const ledgerSchema = z.object({
   ledger_version: z.number(),
   generated_at: z.string(),
   run: z.object({
+    adapters: z
+      .array(
+        z.object({
+          provider: z.enum(["github", "pinecone"]),
+          state: z.enum(["ok", "degraded", "failed"]),
+          transport: z.string(),
+          requests: z.int().nonnegative(),
+          retries: z.int().nonnegative(),
+          failures: z.int().nonnegative(),
+          last_status: z.number().nullable(),
+          last_error: z.string().nullable(),
+          rate_limit_remaining: z.number().nullable(),
+          note: z.string(),
+        }),
+      )
+      .optional(),
     id: z.string(),
     trigger: z.enum(["automation", "manual", "forgive"]),
     sprite: z.string(),

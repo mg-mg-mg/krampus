@@ -106,23 +106,36 @@ a:focus-visible{outline:3px solid var(--phosphor);outline-offset:2px}
 header.head{display:flex;gap:18px;align-items:flex-start;padding:10px 0 4px}
 .ascii{color:var(--phosphor);font-size:13px;line-height:1.15;margin:0;flex:0 0 auto}
 .head h1{font-size:clamp(18px,3.4vw,28px);letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px;line-height:1.2}
-.head .sub{color:var(--ivory);font-size:13px;margin:2px 0}
+.head .sub{overflow-wrap:anywhere;color:var(--ivory);font-size:13px;margin:2px 0}
 .head .sub b{color:var(--brass)}
 .mockbar{background:var(--ember);color:var(--soot);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;margin:10px 0;border:3px double var(--soot);text-align:center}
 .tinsel{height:4px;background:repeating-linear-gradient(90deg,var(--brass) 0 8px,var(--ember) 8px 16px,var(--phosphor) 16px 24px);margin:6px 0}
-.panel{position:relative;background:var(--coal);border:1px solid var(--line);border-radius:4px;padding:16px;margin:14px 0;break-inside:avoid}
+.adstrip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:12px}
+.adchip{flex:1 1 320px;background:var(--coal);padding:5px 10px;border-left:3px solid;overflow-wrap:anywhere}
+.adchip.ok,.fgrow b{color:var(--phosphor)}
+.adchip.degraded,.fgrow.undone b{color:var(--brass)}
+.adchip.failed{color:var(--ember)}
+.adchip.mock{border-left-style:dashed}
+.adchip span{display:block;color:var(--ivory)}
+.panel{overflow-wrap:anywhere;position:relative;background:var(--coal);border:1px solid var(--line);border-radius:4px;padding:16px;margin:14px 0;break-inside:avoid}
 .panel.scan::before{content:"";position:absolute;inset:0;border-radius:4px;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.08;pointer-events:none}
 .panel h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;font-weight:700;color:var(--ivory)}
 .panel h2 .pno{color:var(--phosphor);margin-right:8px}
 .panel h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 6px;color:var(--brass)}
 .receipt{background:var(--ivory);color:var(--ink);border-color:var(--ink)}
+.receipt::after{content:"";position:absolute;left:2px;right:2px;bottom:-7px;height:7px;background:linear-gradient(to bottom right,var(--ivory) 50%,transparent 50%),linear-gradient(to bottom left,var(--ivory) 50%,transparent 50%);background-size:12px 7px}
+.receipt a{color:var(--ink)}
 .receipt h2{color:var(--ink)}
 .receipt h2 .pno{color:var(--ink);background:var(--ember);padding:0 6px}
 .receipt-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
 .receipt-title{font-size:clamp(20px,4.2vw,30px);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
 .kv{margin:2px 0;font-size:14px}
-.stamp{display:inline-block;background:var(--ember);color:var(--soot);border:3px double var(--soot);padding:6px 14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-6deg);font-size:clamp(18px,4.2vw,30px);line-height:1.1}
-.stamp.sm{font-size:clamp(14px,2.6vw,20px);padding:4px 10px}
+.stampwrap{display:flex;flex-direction:column;align-items:flex-end;padding-top:14px;font-size:12px}
+.stampwrap .stamp{box-shadow:2px 3px 0 #1b1a1733;margin-bottom:8px}
+.stampwrap .kv{margin-top:10px}
+.receipt .forgiven{display:inline-block;font-weight:700}
+.stamp{display:inline-block;background:var(--ember);color:var(--soot);border:3px double var(--soot);padding:6px 14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-4deg);font-size:clamp(18px,4.2vw,30px);line-height:1.1}
+.stamp.sm{margin:10px 0;font-size:clamp(14px,2.6vw,20px);padding:4px 10px}
 .stamp.fail{background:var(--soot);color:var(--ember);border-color:var(--ember)}
 .perf{border-top:2px dashed rgba(27,26,23,.45);margin:12px 0}
 .meter-row{display:flex;align-items:center;gap:10px;font-size:13px}
@@ -182,12 +195,18 @@ pre{background:#000;color:var(--ivory);padding:10px;overflow-x:auto;font-size:12
 .ckpt{border:1px dashed var(--line);padding:8px 10px;margin:8px 0;font-size:13px;background:#101016;overflow-wrap:anywhere}
 .ckpt .cid{color:var(--brass);font-weight:700}
 .fgrow{border-top:1px solid #24242c;padding:8px 0;font-size:13.5px;overflow-wrap:anywhere}
-.undone{color:var(--muted)}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px;font-size:13px}
+.flow>div{position:relative;padding:10px;background:#101016;border-top:2px solid var(--brass)}
+.flow b{color:var(--brass)}
+.flow code,.fgrow code{color:var(--frost)}
+.flow code{display:block;margin:4px 0;overflow-wrap:anywhere}
+.flow>div+div::before{content:"→";position:absolute;left:-20px;top:40%;font-size:20px;color:var(--brass)}
+#p7 .legend{color:#b9b9c3}
 .plan{border:1px solid var(--brass);border-radius:6px;padding:14px;margin:12px 0;background:#101016}
 .plan h3{margin-top:0;color:var(--brass)}
 .plan .step{border-top:1px dashed var(--line);padding:6px 0}
 .plan .step b{color:var(--phosphor)}
-.cmd{background:#000;color:var(--ivory);padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.cmd{overflow-wrap:anywhere;background:#000;color:var(--ivory);padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
 .p8links{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
 .foot{margin:18px 0 0;padding:14px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
 @media (max-width:760px){
@@ -195,7 +214,14 @@ pre{background:#000;color:var(--ivory);padding:10px;overflow-x:auto;font-size:12
   body{font-size:14px}
   .ascii{display:none}
   .panel{padding:12px}
+  .mockbar{font-size:11px;letter-spacing:.02em;padding:6px}
   .receipt{padding:14px}
+  .receipt-head{flex-direction:column;gap:4px}
+  .receipt-head>div{max-width:100%}
+  .stampwrap{align-items:flex-start}
+  .stampwrap .stamp{font-size:clamp(16px,4.8vw,24px)}
+  .flow{grid-template-columns:1fr}
+  .flow>div+div::before{content:"↓";left:50%;top:-31px}
   .call{grid-template-columns:1fr}
   .ycard{flex-basis:100%}
 }
@@ -223,6 +249,18 @@ function mockBar(): string {
   return `<p class="mockbar" role="status">MOCK RUN — LOCAL FIXTURES · NOT A LIVE SPRITE RUN · no network calls were made</p>`;
 }
 
+function renderAdapters({ run }: Ledger): string {
+  if (!run.adapters?.length) return "";
+  const chips = run.adapters.map(({ provider, state, transport, note, last_error, rate_limit_remaining }) => {
+    const mock = transport === "mock-fixture" || transport === "mock-gateway";
+    const label = mock ? transport.replace("-", " ").toUpperCase() : `${state.toUpperCase()} · ${transport}`;
+    const limit = rate_limit_remaining === null ? "" : ` · rate limit ${rate_limit_remaining.toLocaleString("en-US")}`;
+    const title = last_error ? ` title="${esc(note)} · last: ${esc(last_error)}"` : "";
+    return `<div class="adchip ${state}${mock ? " mock" : ""}"${title}><b>${provider.toUpperCase()} · ${esc(label)}</b><span>${esc(note)}${limit}</span></div>`;
+  });
+  return `<div class="adstrip" role="status" aria-label="Connector adapter status">${chips.join("")}</div>`;
+}
+
 function renderReceipt(ledger: Ledger): string {
   const { receipt } = ledger;
   const badge = receipt.repeat_badge;
@@ -230,6 +268,9 @@ function renderReceipt(ledger: Ledger): string {
   const badgeRepo =
     badgeItem === undefined || badge === null ? "" : (badgeItem.repo ?? badge.item_id.split(":")[1] ?? "");
   const badgeSince = badgeItem === undefined ? null : (badgeItem.repeat.years.at(0) ?? null);
+  const matches = badgeItem?.repeat.matches ?? [];
+  const namespaces = [...new Set(matches.map((match) => match.namespace))].sort().join(" + ");
+  const calls = [...new Set(matches.map((match) => match.call_id))].join(", ");
   const candidates = receipt.counts.naughty + receipt.counts.nice + receipt.counts.excluded;
   const meterPct = candidates === 0 ? 0 : Math.min(100, Math.round((receipt.counts.naughty / candidates) * 100));
 
@@ -248,15 +289,16 @@ function renderReceipt(ledger: Ledger): string {
       <div class="receipt-title">OFFICIAL COAL RECEIPT</div>
       <div class="kv">SHA-256 ${esc(shortHash(receipt.hash))}</div>
       <div class="kv">ISSUED ${esc(kstStamp(receipt.issued_at))} <span data-utc="${esc(receipt.issued_at)}"></span></div>
-      <div class="kv">${receipt.counts.naughty} NAUGHTY · ${receipt.counts.nice} NICE · ${receipt.counts.excluded} EXCLUDED · ${receipt.counts.forgiven} FORGIVEN</div>
+      <div class="kv">${receipt.counts.naughty} NAUGHTY · ${receipt.counts.nice} NICE · ${receipt.counts.excluded} EXCLUDED · <span class="forgiven">${receipt.counts.forgiven} FORGIVEN${receipt.counts.forgiven > 0 ? " · REVERSIBLE" : ""}</span></div>
       <div class="kv">${esc(receipt.id)}</div>
     </div>
-    <div>
+    <div class="stampwrap">
       ${
         badge === null
           ? `<div class="kv">NO REPEAT OFFENDER YET</div>`
           : `<div class="stamp" data-count="${badge.count}" data-item="${esc(badge.item_id)}">REPEAT OFFENDER ×${badge.count}</div>
-      <div class="kv">${esc(badgeRepo)} — since ${badgeSince === null ? "—" : badgeSince}</div>`
+      <div class="kv">${esc(badgeRepo)} — since ${badgeSince === null ? "—" : badgeSince}</div>
+      <div>Pinecone hybrid search · ${esc(namespaces)} · call ${esc(calls)}</div>`
       }
     </div>
   </div>
@@ -264,7 +306,7 @@ function renderReceipt(ledger: Ledger): string {
   <div class="kv">TOP EVIDENCE ${topLinks}</div>
   <div class="meter-row"><span>NAUGHTY-O-METER</span><span class="meter" role="img" aria-label="${receipt.counts.naughty} naughty of ${candidates} candidates"><i style="width:${meterPct}%"></i></span><span>${receipt.counts.naughty}/${candidates}</span></div>
   <div class="barcode"></div>
-  <div class="micro">NO REFUNDS · NO EXCUSES · ISSUED 23:59 KST · ${esc(receipt.id)}</div>
+  <div class="micro">NO REFUNDS · NO EXCUSES · ISSUED 23:59 KST · ${esc(receipt.id)}${receipt.counts.forgiven > 0 ? ` · FORGIVEN ${receipt.counts.forgiven} (REVERSIBLE)` : ""}</div>
 </section>`;
 }
 
@@ -523,14 +565,32 @@ function renderNightShift(ledger: Ledger): string {
 }
 
 function renderForgiveAndResurrection(ledger: Ledger): string {
-  const log = ledger.forgiveness_log
-    .map(
-      (entry) => `<div class="fgrow" data-forgive="${esc(entry.id)}">
-      <b>${esc(entry.id)}</b> · ${esc(entry.item_id)} · ${esc(kstStamp(entry.at))} · v${entry.ledger_version_before} → v${entry.ledger_version_after} · ${esc(shortHash(entry.before_hash))} → ${esc(shortHash(entry.after_hash))}
-      <div>checkpoint ${esc(entry.checkpoint_id)} · call ${esc(entry.pinecone_call_id)} · undo: <code>krampus undo forgive ${esc(entry.checkpoint_id)}</code></div>
+  const forgiven = ledger.receipt.counts.forgiven;
+  const restores = ledger.checkpoints.filter((entry) => entry.kind === "undo-forgive");
+  // Stable sort keeps checkpoints first when timestamps tie.
+  const log = [...restores, ...ledger.forgiveness_log]
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at))
+    .map((entry) => {
+      const versions = `v${entry.ledger_version_before} → v${entry.ledger_version_after}`;
+      const checkpoint = esc(entry.checkpoint_id);
+      const at = esc(kstStamp(entry.at));
+      if ("kind" in entry) {
+        const { ledger_sha256_before: before, ledger_sha256_after: after } = entry;
+        const forgiveness = ledger.forgiveness_log.find((item) => item.checkpoint_id === entry.checkpoint_id);
+        const receipt = forgiveness
+          ? ` · receipt hash back to ${esc(shortHash(forgiveness.before_hash))} (identical to pre-forgive)`
+          : "";
+        return `<div class="fgrow undone" data-checkpoint="${checkpoint}">
+          <b>UNDONE</b> · restored ${versions} · ${at} · checkpoint ${checkpoint}
+          <div>ledger sha256 ${esc(shortHash(before))} → ${esc(shortHash(after))}${before === after ? " (identical)" : ""}${receipt}</div>
+        </div>`;
+      }
+      return `<div class="fgrow" data-forgive="${esc(entry.id)}">
+      <b>FORGIVEN</b> · ${esc(entry.id)} · ${esc(entry.item_id)} · ${at} · ${versions} · ${esc(shortHash(entry.before_hash))} → ${esc(shortHash(entry.after_hash))}
+      <div>checkpoint ${checkpoint} · call ${esc(entry.pinecone_call_id)} · undo: <code>krampus undo forgive ${checkpoint}</code></div>
       <div class="legend">${esc(entry.note)}</div>
-    </div>`,
-    )
+    </div>`;
+    })
     .join("\n");
 
   const plan = ledger.resurrection;
@@ -559,7 +619,13 @@ function renderForgiveAndResurrection(ledger: Ledger): string {
 
   return `<section class="panel" id="p7" aria-labelledby="p7-title">
   <h2 id="p7-title"><span class="pno">P7</span> FORGIVE LOG &amp; RESURRECTION PLAN</h2>
-  <p class="legend">Forgiveness is reversible — restore the checkpoint</p>
+  <div class="flow">
+    <div><b>1 · FORGIVE</b><code>krampus forgive &lt;item_id&gt;</code>Marks the receipt forgiven and upserts status "forgiven" to Pinecone (same _id, forgiven_count+1). Ledger version +1 → new receipt hash.</div>
+    <div><b>2 · CHECKPOINT</b><code>cp-&lt;utc&gt;</code>Krampus saves the previous ledger.json + sha256 BEFORE the change. Nothing is deleted.</div>
+    <div><b>3 · UNDO</b><code>krampus undo forgive &lt;checkpoint_id&gt;</code>Restores the snapshot with the same version and the same receipt hash.</div>
+  </div>
+  <p class="legend">Forgiving never erases the record: the REPEAT OFFENDER badge stays on the receipt.</p>
+  ${forgiven > 0 ? `<p class="banner">CURRENT STATE: ${forgiven} forgiven · ledger v${ledger.ledger_version} · receipt hash ${esc(shortHash(ledger.receipt.hash))}</p>` : ""}
   ${log.length === 0 ? `<p class="legend">No forgiveness yet. Run <code>krampus forgive &lt;item_id&gt;</code>.</p>` : log}
   <h3>One repo. Three 30-minute steps. Cited from last year's own receipts.</h3>
   ${planHtml}
@@ -636,6 +702,7 @@ ${mock ? mockBar() : ""}
 <div class="lights" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
 ${header}
 <div class="tinsel" aria-hidden="true"></div>
+${renderAdapters(ledger)}
 ${renderReceipt(ledger)}
 <div class="tinsel" aria-hidden="true"></div>
 ${renderSelfGrade(ledger)}

@@ -1,0 +1,1475 @@
+{
+  "schema": "krampus.ledger.v3",
+  "ledger_version": 1,
+  "generated_at": "2026-12-26T12:54:00.039Z",
+  "run": {
+    "id": "run-20261226-2154",
+    "trigger": "manual",
+    "sprite": "mock-local",
+    "started_at": "2026-12-26T12:54:00.018Z",
+    "finished_at": "2026-12-26T12:54:00.054Z",
+    "duration_ms": 36,
+    "steps": [
+      {
+        "name": "checkpoint",
+        "ms": 0,
+        "ok": true
+      },
+      {
+        "name": "github.audit",
+        "ms": 0,
+        "ok": true
+      },
+      {
+        "name": "evidence.verify",
+        "ms": 0,
+        "ok": true
+      },
+      {
+        "name": "pinecone.indexes",
+        "ms": 4,
+        "ok": true
+      },
+      {
+        "name": "pinecone.upsert",
+        "ms": 2,
+        "ok": true
+      },
+      {
+        "name": "pinecone.search",
+        "ms": 11,
+        "ok": true
+      },
+      {
+        "name": "render",
+        "ms": 14,
+        "ok": true
+      }
+    ],
+    "next_run_at": "2026-12-26T14:59:00.000Z",
+    "adapters": [
+      {
+        "provider": "github",
+        "state": "ok",
+        "transport": "mock-fixture",
+        "requests": 0,
+        "retries": 0,
+        "failures": 0,
+        "last_status": null,
+        "last_error": null,
+        "rate_limit_remaining": null,
+        "note": "local fixture — no network call"
+      },
+      {
+        "provider": "pinecone",
+        "state": "ok",
+        "transport": "mock-gateway",
+        "requests": 17,
+        "retries": 0,
+        "failures": 0,
+        "last_status": 200,
+        "last_error": null,
+        "rate_limit_remaining": null,
+        "note": "17 mock gateway calls — no network call"
+      }
+    ]
+  },
+  "ruleset": {
+    "version": "2026.12.1"
+  },
+  "receipt": {
+    "id": "receipt-2026-12-26",
+    "issued_at": "2026-12-26T12:54:00.039Z",
+    "hash": "sha256:6b7589d4cec49d2409a5ea7e19183cf72748503fd95f4b5a239bdc92c0328776",
+    "counts": {
+      "naughty": 4,
+      "nice": 4,
+      "excluded": 18,
+      "forgiven": 0,
+      "repeat_offenders": 2
+    },
+    "repeat_badge": {
+      "item_id": "n:mg-mg-mg/krampus:pr:42",
+      "count": 3,
+      "label": "REPEAT OFFENDER ×3"
+    },
+    "top_evidence": [
+      "n:mg-mg-mg/krampus:pr:42",
+      "n:mg-mg-mg/krampus:issue:18",
+      "n:mg-mg-mg/krampus:commit:9c8d1f2"
+    ]
+  },
+  "items": [
+    {
+      "id": "n:mg-mg-mg/krampus:commit:9c8d1f2",
+      "kind": "naughty",
+      "rule_id": "N3",
+      "repo": "mg-mg-mg/krampus",
+      "title": "Add scheduler skeleton",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a",
+        "anchor": {
+          "path": "src/sched.ts",
+          "line": 118
+        },
+        "created_at": "2026-10-24T08:00:00Z",
+        "last_activity_at": "2026-10-24T08:00:00Z",
+        "age_days": 63
+      },
+      "rule_check": {
+        "predicate": "commit_message matches /\\b(TODO|FIXME|HACK)\\b/ AND path not generated",
+        "observed": {
+          "keyword": "TODO",
+          "path": "src/sched.ts",
+          "line": 118,
+          "marker_present": true,
+          "generated_or_vendored": false
+        },
+        "threshold": {
+          "min_markers": 1
+        },
+        "passed": true
+      },
+      "verdict_reason": "Commit 9c8d1f2 carries a TODO in src/sched.ts:118 — still open after 63 days (Rule N3).",
+      "weight": 0.32,
+      "repeat": {
+        "count": 2,
+        "years": [
+          2024,
+          2026
+        ],
+        "badge": true,
+        "matches": [
+          {
+            "namespace": "y2024",
+            "doc_id": "e5125c7ff3062d0d",
+            "title": "scheduler retry (TODO)",
+            "score": 0.405,
+            "anchor": "same_repo_file",
+            "call_id": "pc-007",
+            "evidence_url": "https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00"
+          }
+        ],
+        "considered": [
+          {
+            "namespace": "y2023",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2023"
+          },
+          {
+            "namespace": "y2025",
+            "best_doc_id": "f922d1d7bdc7f404",
+            "best_score": 0.4,
+            "outcome": "rejected_weak",
+            "reason": "best match f922d1d7bdc7f404 scored 0.40 with rule N1 ≠ N3 and title overlap 0.50 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+          }
+        ]
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "n:mg-mg-mg/krampus:issue:18",
+      "kind": "naughty",
+      "rule_id": "N2",
+      "repo": "mg-mg-mg/krampus",
+      "title": "Nightly audit crashes on missing ledger",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/krampus/issues/18",
+        "anchor": null,
+        "created_at": "2026-11-01T08:00:00Z",
+        "last_activity_at": "2026-11-15T08:00:00Z",
+        "age_days": 55
+      },
+      "rule_check": {
+        "predicate": "state=open AND last_activity_age_days>=30",
+        "observed": {
+          "state": "open",
+          "last_activity_age_days": 41
+        },
+        "threshold": {
+          "min_idle_days": 30
+        },
+        "passed": true
+      },
+      "verdict_reason": "Issue #18 has had no activity for 41 days — 11 days past the 30-day line (Rule N2).",
+      "weight": 0.33,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": [
+          {
+            "namespace": "y2023",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2023"
+          },
+          {
+            "namespace": "y2024",
+            "best_doc_id": "882dacd66612c4a6",
+            "best_score": 0.141,
+            "outcome": "rejected_weak",
+            "reason": "best match 882dacd66612c4a6 scored 0.14 with rule N1 ≠ N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+          },
+          {
+            "namespace": "y2025",
+            "best_doc_id": "63618760556a3734",
+            "best_score": 0.212,
+            "outcome": "rejected_weak",
+            "reason": "best match 63618760556a3734 scored 0.21 with same rule N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+          }
+        ]
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "n:mg-mg-mg/krampus:pr:42",
+      "kind": "naughty",
+      "rule_id": "N1",
+      "repo": "mg-mg-mg/krampus",
+      "title": "Add retry to the scheduler",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/krampus/pull/42",
+        "anchor": null,
+        "created_at": "2026-11-02T08:00:00Z",
+        "last_activity_at": "2026-11-21T03:00:00Z",
+        "age_days": 54
+      },
+      "rule_check": {
+        "predicate": "state=open AND age_days>=7",
+        "observed": {
+          "state": "open",
+          "age_days": 54
+        },
+        "threshold": {
+          "min_age_days": 7
+        },
+        "passed": true
+      },
+      "verdict_reason": "Open PR #42 has waited 54 days for review — 47 days past the 7-day line (Rule N1).",
+      "weight": 0.47,
+      "repeat": {
+        "count": 3,
+        "years": [
+          2024,
+          2025,
+          2026
+        ],
+        "badge": true,
+        "matches": [
+          {
+            "namespace": "y2024",
+            "doc_id": "882dacd66612c4a6",
+            "title": "retry the scheduler",
+            "score": 0.482,
+            "anchor": "same_repo_keyword",
+            "call_id": "pc-013",
+            "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/17"
+          },
+          {
+            "namespace": "y2025",
+            "doc_id": "f922d1d7bdc7f404",
+            "title": "Add retry to scheduler",
+            "score": 0.643,
+            "anchor": "same_repo_keyword",
+            "call_id": "pc-014",
+            "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/31"
+          }
+        ],
+        "considered": [
+          {
+            "namespace": "y2023",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2023"
+          }
+        ]
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "n:mg-mg-mg/tiny-tools:repo:repo",
+      "kind": "naughty",
+      "rule_id": "N4",
+      "repo": "mg-mg-mg/tiny-tools",
+      "title": "mg-mg-mg/tiny-tools",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/tiny-tools",
+        "anchor": null,
+        "created_at": "2025-05-01T10:00:00Z",
+        "last_activity_at": "2026-09-13T08:00:00Z",
+        "age_days": 104
+      },
+      "rule_check": {
+        "predicate": "fork=false AND archived=false AND days_since_push>=90",
+        "observed": {
+          "fork": false,
+          "archived": false,
+          "days_since_push": 104
+        },
+        "threshold": {
+          "min_dormant_days": 90
+        },
+        "passed": true
+      },
+      "verdict_reason": "mg-mg-mg/tiny-tools has not been pushed to in 104 days — 14 days past the 90-day line (Rule N4).",
+      "weight": 0.19,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": [
+          {
+            "namespace": "y2023",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2023"
+          },
+          {
+            "namespace": "y2024",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2024"
+          },
+          {
+            "namespace": "y2025",
+            "best_doc_id": null,
+            "best_score": null,
+            "outcome": "no_match",
+            "reason": "no document for this repo in y2025"
+          }
+        ]
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "p:mg-mg-mg/krampus:issue:7",
+      "kind": "nice",
+      "rule_id": "P2",
+      "repo": "mg-mg-mg/krampus",
+      "title": "Pin bun version in CI",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/krampus/issues/7",
+        "anchor": null,
+        "created_at": "2026-03-10T08:00:00Z",
+        "last_activity_at": "2026-04-15T09:00:00Z",
+        "age_days": 291
+      },
+      "rule_check": {
+        "predicate": "closed_at in auditYear AND author=login",
+        "observed": {
+          "state": "closed",
+          "closed_at": "2026-04-15T09:00:00Z",
+          "closed_at_year": 2026,
+          "author": "mg-mg-mg",
+          "login": "mg-mg-mg"
+        },
+        "threshold": {
+          "audit_year": 2026
+        },
+        "passed": true
+      },
+      "verdict_reason": "Issue #7 was closed on 2026-04-15 — a kept promise (Rule P2).",
+      "weight": 0,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": []
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "p:mg-mg-mg/krampus:pr:30",
+      "kind": "nice",
+      "rule_id": "P1",
+      "repo": "mg-mg-mg/krampus",
+      "title": "Cache ledger hashes",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/krampus/pull/30",
+        "anchor": null,
+        "created_at": "2026-05-01T08:00:00Z",
+        "last_activity_at": "2026-05-03T10:00:00Z",
+        "age_days": 239
+      },
+      "rule_check": {
+        "predicate": "merged_at in auditYear",
+        "observed": {
+          "state": "merged",
+          "merged_at": "2026-05-03T10:00:00Z",
+          "merged_at_year": 2026
+        },
+        "threshold": {
+          "audit_year": 2026
+        },
+        "passed": true
+      },
+      "verdict_reason": "PR #30 was merged on 2026-05-03 — a kept promise (Rule P1).",
+      "weight": 0,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": []
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "p:mg-mg-mg/ml-notes:repo:repo",
+      "kind": "nice",
+      "rule_id": "P4",
+      "repo": "mg-mg-mg/ml-notes",
+      "title": "mg-mg-mg/ml-notes",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/ml-notes",
+        "anchor": null,
+        "created_at": "2025-02-02T09:00:00Z",
+        "last_activity_at": "2026-12-20T09:00:00Z",
+        "age_days": 692
+      },
+      "rule_check": {
+        "predicate": "commits_in_audit_year>=5",
+        "observed": {
+          "commits_in_audit_year": 6
+        },
+        "threshold": {
+          "min_commits": 5
+        },
+        "passed": true
+      },
+      "verdict_reason": "mg-mg-mg/ml-notes received 6 commits in 2026 — a kept promise (Rule P4).",
+      "weight": 0,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": []
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    },
+    {
+      "id": "p:mg-mg-mg/santa-cli:repo:repo",
+      "kind": "nice",
+      "rule_id": "P3",
+      "repo": "mg-mg-mg/santa-cli",
+      "title": "mg-mg-mg/santa-cli",
+      "evidence": {
+        "url": "https://github.com/mg-mg-mg/santa-cli",
+        "anchor": null,
+        "created_at": "2026-11-20T09:00:00Z",
+        "last_activity_at": "2026-12-24T09:00:00Z",
+        "age_days": 36
+      },
+      "rule_check": {
+        "predicate": "created_at in auditYear",
+        "observed": {
+          "created_at": "2026-11-20T09:00:00Z",
+          "created_at_year": 2026
+        },
+        "threshold": {
+          "audit_year": 2026
+        },
+        "passed": true
+      },
+      "verdict_reason": "mg-mg-mg/santa-cli was created on 2026-11-20 — a new promise (Rule P3).",
+      "weight": 0,
+      "repeat": {
+        "count": 1,
+        "years": [
+          2026
+        ],
+        "badge": false,
+        "matches": [],
+        "considered": []
+      },
+      "status": "open",
+      "forgiven": null,
+      "evidence_verified": {
+        "checked_at": "2026-12-26T12:54:00.021Z",
+        "http_status": 200
+      }
+    }
+  ],
+  "excluded": [
+    {
+      "id": "x:mg-mg-mg/forked-lib:repo:repo",
+      "source": {
+        "repo": "mg-mg-mg/forked-lib",
+        "type": "repo",
+        "url": "https://github.com/mg-mg-mg/forked-lib",
+        "title": "mg-mg-mg/forked-lib"
+      },
+      "code": "fork_repo",
+      "rule_id": "X05",
+      "reason": "Fork — Rule N4 excludes forks on purpose.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:commit:77aa10b",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "commit",
+        "url": "https://github.com/mg-mg-mg/krampus/commit/77aa10b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+        "title": "chore: bump deps TODO cleanup"
+      },
+      "code": "generated_or_vendored",
+      "rule_id": "X11",
+      "reason": "TODO in node_modules/left-pad/index.js — generated text, not a promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:commit:88bb20c",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "commit",
+        "url": "https://github.com/mg-mg-mg/krampus/commit/88bb20c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f607",
+        "title": "TODO: fix later"
+      },
+      "code": "no_permalink",
+      "rule_id": "X12",
+      "reason": "No permalink to cite → no receipt. Never a verdict without a link.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:issue:12",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "issue",
+        "url": "https://github.com/mg-mg-mg/krampus/issues/12",
+        "title": "Idea: Slack digest"
+      },
+      "code": "closed_by_author",
+      "rule_id": "X03",
+      "reason": "Issue #12 was closed by its author the same day.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:issue:20",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "issue",
+        "url": "https://github.com/mg-mg-mg/krampus/issues/20",
+        "title": "Add dark mode"
+      },
+      "code": "below_threshold",
+      "rule_id": "X08",
+      "reason": "Open issue has been idle for 4 days — under the 30-day line (Rule N2).",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:issue:21",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "issue",
+        "url": "https://github.com/mg-mg-mg/krampus/issues/21",
+        "title": "Old backlog item"
+      },
+      "code": "window_outside",
+      "rule_id": "X09",
+      "reason": "Created on 2025-10-01 — outside the 2026 audit window.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:issue:22",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "issue",
+        "url": "https://github.com/mg-mg-mg/krampus/issues/22",
+        "title": "Bump actions/checkout to v5"
+      },
+      "code": "bot_authored",
+      "rule_id": "X04",
+      "reason": "Opened by dependabot[bot] — not your promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:issue:9",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "issue",
+        "url": "https://github.com/mg-mg-mg/krampus/issues/9",
+        "title": "Docs typo"
+      },
+      "code": "closed_duplicate",
+      "rule_id": "X02",
+      "reason": "Issue #9 was closed as a duplicate of #4 on 2026-02-03.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:12",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/12",
+        "title": "Fix flaky test"
+      },
+      "code": "window_outside",
+      "rule_id": "X09",
+      "reason": "Created on 2025-12-28 — outside the 2026 audit window.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:17",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/17",
+        "title": "retry the scheduler"
+      },
+      "code": "window_outside",
+      "rule_id": "X09",
+      "reason": "Created on 2024-11-10 — outside the 2026 audit window.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:31",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/31",
+        "title": "Add retry to scheduler"
+      },
+      "code": "window_outside",
+      "rule_id": "X09",
+      "reason": "Created on 2025-11-20 — outside the 2026 audit window.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:40",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/40",
+        "title": "Bump lodash from 4.17.20 to 4.17.21"
+      },
+      "code": "bot_authored",
+      "rule_id": "X04",
+      "reason": "Opened by dependabot[bot] — not your promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:41",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/41",
+        "title": "Rewrite the CLI"
+      },
+      "code": "closed_wontfix",
+      "rule_id": "X01",
+      "reason": "PR #41 was closed as not planned on 2026-03-02 — a decision, not a broken promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:45",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/45",
+        "title": "Bump transitive deps"
+      },
+      "code": "below_threshold",
+      "rule_id": "X08",
+      "reason": "Open PR is 3 days old — under the 7-day line (Rule N1).",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:46",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/46",
+        "title": "Draft: new dashboard"
+      },
+      "code": "draft_pr",
+      "rule_id": "X13",
+      "reason": "Draft PR — still work in progress, not yet a promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/krampus:pr:48",
+      "source": {
+        "repo": "mg-mg-mg/krampus",
+        "type": "pr",
+        "url": "https://github.com/mg-mg-mg/krampus/pull/48",
+        "title": "Abandoned experiment"
+      },
+      "code": "closed_by_author",
+      "rule_id": "X03",
+      "reason": "PR #48 was closed by its author on 2026-10-10 — a decision, not a broken promise.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/old-archive:repo:repo",
+      "source": {
+        "repo": "mg-mg-mg/old-archive",
+        "type": "repo",
+        "url": "https://github.com/mg-mg-mg/old-archive",
+        "title": "mg-mg-mg/old-archive"
+      },
+      "code": "archived_repo",
+      "rule_id": "X06",
+      "reason": "Repository archived on 2026-05-01 — a deliberate decision.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    },
+    {
+      "id": "x:mg-mg-mg/secret-thing:repo:forbidden-https://github.com/mg-mg-mg/secret-thing",
+      "source": {
+        "repo": "mg-mg-mg/secret-thing",
+        "type": "repo",
+        "url": "https://github.com/mg-mg-mg/secret-thing",
+        "title": "secret-thing"
+      },
+      "code": "private_or_forbidden",
+      "rule_id": "X07",
+      "reason": "Not visible through the GitHub connector (403). Not counted.",
+      "decided_at": "2026-12-26T12:54:00.018Z"
+    }
+  ],
+  "forgiveness_log": [],
+  "resurrection": {
+    "item_id": "n:mg-mg-mg/krampus:pr:42",
+    "score": 0.47,
+    "score_formula": "weight = 0.4·recency(0.00) + 0.4·neatness(0.80) + 0.2·(repeat.count/4 = 3/4) = 0.470",
+    "why": "Flagged again: 2024 receipt 882dacd66612c4a6 (score 0.482), 2025 receipt f922d1d7bdc7f404 (score 0.643) — a REPEAT OFFENDER ×3 that has waited 54 days in mg-mg-mg/krampus.",
+    "cited_doc_ids": [
+      "882dacd66612c4a6",
+      "f922d1d7bdc7f404"
+    ],
+    "steps": [
+      {
+        "order": 1,
+        "minutes": 30,
+        "title": "Re-open the thread",
+        "detail": "Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment."
+      },
+      {
+        "order": 2,
+        "minutes": 30,
+        "title": "Land the smallest slice",
+        "detail": "Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it."
+      },
+      {
+        "order": 3,
+        "minutes": 30,
+        "title": "Close the loop",
+        "detail": "Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit."
+      }
+    ],
+    "issue_draft": {
+      "title": "Resurrect: Add retry to the scheduler",
+      "body": "Rule N1: state=open AND age_days>=7\nEvidence: https://github.com/mg-mg-mg/krampus/pull/42\nWaited 54 days in mg-mg-mg/krampus.\n\nRepeat history:\n- 2024: https://github.com/mg-mg-mg/krampus/pull/17 (doc 882dacd66612c4a6, score 0.482, anchor same_repo_keyword)\n- 2025: https://github.com/mg-mg-mg/krampus/pull/31 (doc f922d1d7bdc7f404, score 0.643, anchor same_repo_keyword)\n\nPlan (3 × 30 min):\n1. Re-open the thread — Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment.\n2. Land the smallest slice — Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it.\n3. Close the loop — Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit.\n\nDraft only — Krampus does not open issues for you.",
+      "created": false
+    }
+  },
+  "self_verification": {
+    "computed_at": "2026-12-26T12:54:00.044Z",
+    "checks": [
+      {
+        "id": "SV1",
+        "name": "evidence_link_survival",
+        "method": "GET each item's evidence URL through the GitHub connector; 200/206/301/302 counts as reachable",
+        "threshold": "reachable / items >= 0.95",
+        "passed": true,
+        "detail": "Evidence links: 8/8 reachable (100%)",
+        "numerator": 8,
+        "denominator": 8
+      },
+      {
+        "id": "SV2",
+        "name": "rule_false_positive_recheck",
+        "method": "re-evaluate every naughty item's rule_check predicate from its own observed + threshold values",
+        "threshold": "false positives == 0",
+        "passed": true,
+        "detail": "Rule re-check: 0 false positives / 4",
+        "numerator": 0,
+        "denominator": 4
+      },
+      {
+        "id": "SV3",
+        "name": "receipt_hash_reproducible",
+        "method": "recompute sha256 over the canonical receipt payload (§3-5) and compare with receipt.hash",
+        "threshold": "recomputed == receipt.hash",
+        "passed": true,
+        "detail": "Receipt hash: reproducible (sha256:6b7589d4cec4…)"
+      },
+      {
+        "id": "SV4",
+        "name": "exclusion_has_reason",
+        "method": "every excluded candidate must carry a code, a reason and a source URL",
+        "threshold": "excluded with code + reason + url == all",
+        "passed": true,
+        "detail": "Exclusions: 18/18 with a reason",
+        "numerator": 18,
+        "denominator": 18
+      },
+      {
+        "id": "SV5",
+        "name": "repeat_backed_by_match",
+        "method": "each badge item's matches must point to an HTTP 200 search call whose response top[] contains the doc _id",
+        "threshold": "badge items backed / badge items == all",
+        "passed": true,
+        "detail": "Repeat offender: 2/2 badge items backed by Pinecone search matches",
+        "numerator": 2,
+        "denominator": 2
+      },
+      {
+        "id": "SV6",
+        "name": "pinecone_calls_captured",
+        "method": "every gateway call is HTTP 2xx with an evidence_file on disk, and the run has ≥ 1 upsert and ≥ 1 search",
+        "threshold": "2xx calls with evidence / all calls == all",
+        "passed": true,
+        "detail": "Pinecone gateway: 17/17 calls captured (HTTP 2xx)",
+        "numerator": 17,
+        "denominator": 17
+      },
+      {
+        "id": "SV7",
+        "name": "no_secret_in_output",
+        "method": "scan ledger JSON + rendered HTML for credential-shaped strings (key headers, auth headers, env key names, connection ids)",
+        "threshold": "secret pattern hits == 0",
+        "passed": true,
+        "detail": "Secrets in output: 0",
+        "numerator": 0,
+        "denominator": 0
+      },
+      {
+        "id": "SV8",
+        "name": "copy_matches_ledger",
+        "method": "extract numeric tokens from verdict_reason + resurrection copy and require each one to exist in the item's ledger facts",
+        "threshold": "numbers outside the ledger == 0",
+        "passed": true,
+        "detail": "Copy vs ledger: 0 numbers outside the ledger (69 tokens checked)",
+        "numerator": 0,
+        "denominator": 69
+      }
+    ],
+    "passed": 8,
+    "total": 8,
+    "headline": "SELF-GRADE 8/8 PASS"
+  },
+  "pinecone_calls": [
+    {
+      "call_id": "pc-001",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "indexes.list",
+      "method": "GET",
+      "path": "/indexes",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {},
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {},
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-001-indexes-list.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-002",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "indexes.create",
+      "method": "POST",
+      "path": "/indexes",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {},
+      "http_status": 201,
+      "latency_ms": 0,
+      "response_digest": {},
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-002-indexes-create.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-003",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.upsert",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2024/documents/upsert",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2024",
+        "documents": 2
+      },
+      "http_status": 202,
+      "latency_ms": 0,
+      "response_digest": {
+        "upserted_count": 2,
+        "embed_total_tokens": 113
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-003-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-004",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.upsert",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2025/documents/upsert",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2025",
+        "documents": 2
+      },
+      "http_status": 202,
+      "latency_ms": 0,
+      "response_digest": {
+        "upserted_count": 2,
+        "embed_total_tokens": 101
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-004-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-005",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.upsert",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2026",
+        "documents": 8
+      },
+      "http_status": 202,
+      "latency_ms": 0,
+      "response_digest": {
+        "upserted_count": 8,
+        "embed_total_tokens": 412
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-005-documents-upsert.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-006",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2023/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2023",
+        "query": "N3 mg-mg-mg/krampus Add scheduler skeleton",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-006-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-007",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2024/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2024",
+        "query": "N3 mg-mg-mg/krampus Add scheduler skeleton",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 1,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "e5125c7ff3062d0d",
+            "_score": 0.405
+          },
+          {
+            "_id": "882dacd66612c4a6",
+            "_score": 0.302
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-007-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-008",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2025/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2025",
+        "query": "N3 mg-mg-mg/krampus Add scheduler skeleton",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "f922d1d7bdc7f404",
+            "_score": 0.4
+          },
+          {
+            "_id": "63618760556a3734",
+            "_score": 0.199
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-008-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-009",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2023/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2023",
+        "query": "N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-009-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-010",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2024/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2024",
+        "query": "N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 7,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "882dacd66612c4a6",
+            "_score": 0.141
+          },
+          {
+            "_id": "e5125c7ff3062d0d",
+            "_score": 0.141
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-010-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-011",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2025/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2025",
+        "query": "N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "63618760556a3734",
+            "_score": 0.212
+          },
+          {
+            "_id": "f922d1d7bdc7f404",
+            "_score": 0.14
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-011-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-012",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2023/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2023",
+        "query": "N1 mg-mg-mg/krampus Add retry to the scheduler",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-012-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-013",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2024/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2024",
+        "query": "N1 mg-mg-mg/krampus Add retry to the scheduler",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "882dacd66612c4a6",
+            "_score": 0.482
+          },
+          {
+            "_id": "e5125c7ff3062d0d",
+            "_score": 0.317
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-013-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-014",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2025/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2025",
+        "query": "N1 mg-mg-mg/krampus Add retry to the scheduler",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/krampus"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 2,
+        "top": [
+          {
+            "_id": "f922d1d7bdc7f404",
+            "_score": 0.643
+          },
+          {
+            "_id": "63618760556a3734",
+            "_score": 0.234
+          }
+        ]
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-014-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-015",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2023/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2023",
+        "query": "N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/tiny-tools"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-015-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-016",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2024/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2024",
+        "query": "N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/tiny-tools"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-016-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    },
+    {
+      "call_id": "pc-017",
+      "at": "2026-12-26T12:54:00Z",
+      "step": "documents.search",
+      "method": "POST",
+      "path": "/indexes/krampus/namespaces/y2025/documents/search",
+      "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+      "api_version": "2026-10",
+      "request_digest": {
+        "namespace": "y2025",
+        "query": "N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools",
+        "score_by": [
+          "text",
+          "embed"
+        ],
+        "fusion": "rrf",
+        "top_k": 5,
+        "filter": {
+          "repo": {
+            "$eq": "mg-mg-mg/tiny-tools"
+          }
+        }
+      },
+      "http_status": 200,
+      "latency_ms": 0,
+      "response_digest": {
+        "match_count": 0,
+        "top": []
+      },
+      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-017-documents-search.json",
+      "attempts": 1,
+      "retries": 0,
+      "failure_kind": "ok"
+    }
+  ],
+  "checkpoints": []
+}

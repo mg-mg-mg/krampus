@@ -21,6 +21,7 @@ import { computeSelfVerification } from "./self-grade.ts";
 import { renderControlRoom } from "./render.ts";
 import { toPineconeDocument } from "./documents.ts";
 import { kstDate, nextNightlyRun, runIdFor } from "./time.ts";
+import type { AdapterStatus } from "./resilience.ts";
 import type { PineconeApi } from "./pinecone-api.ts";
 import type { CallRecorder } from "./recorder.ts";
 import type { OtelLogger } from "./logger.ts";
@@ -39,6 +40,7 @@ import {
 export const RULESET_VERSION = "2026.12.1";
 
 export interface AuditRuntime {
+  adapterStatus?: () => AdapterStatus[];
   mode: "mock" | "sprite";
   /** "krampus-1" on a Sprite; "mock-local" for fixture runs (renders the MOCK banner). */
   sprite: string;
@@ -201,6 +203,8 @@ export async function runAudit(runtime: AuditRuntime, options: AuditOptions): Pr
 
   // 2. GitHub audit (snapshot through the connector, or fixtures in mock mode).
   const snapshot = await step("github.audit", () => runtime.loadSnapshot());
+  for (const warning of snapshot.warnings ?? [])
+    runtime.logger.warn("github.audit.warning", { "krampus.warning": warning });
   const auditYear = started.getUTCFullYear();
   const classification = classifySnapshot(snapshot, {
     auditYear,
@@ -269,6 +273,20 @@ export async function runAudit(runtime: AuditRuntime, options: AuditOptions): Pr
     steps,
     next_run_at: nextNightlyRun(started),
   };
+
+  if (runtime.adapterStatus) runLog.adapters = runtime.adapterStatus();
+  for (const adapter of runLog.adapters ?? []) {
+    runtime.logger.info("adapter.status", {
+      "krampus.provider": adapter.provider,
+      "krampus.state": adapter.state,
+      "krampus.transport": adapter.transport,
+      "krampus.requests": adapter.requests,
+      "krampus.retries": adapter.retries,
+      "krampus.failures": adapter.failures,
+      "krampus.rate_limit_remaining": adapter.rate_limit_remaining,
+      "http.response.status_code": adapter.last_status,
+    });
+  }
 
   const ledger: Ledger = {
     schema: "krampus.ledger.v3",

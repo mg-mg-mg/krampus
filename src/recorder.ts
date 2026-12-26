@@ -43,7 +43,7 @@ export function shortUtcStamp(iso: string): string {
   return iso.replace(/\.\d{3}Z$/, "Z");
 }
 
-export interface CallRecordInput {
+export interface CallRecordInput extends Pick<PineconeCall, "attempts" | "retries" | "failure_kind"> {
   step: PineconeStep;
   method: "GET" | "POST";
   path: string;
@@ -102,6 +102,9 @@ export class CallRecorder {
       response_digest: input.responseDigest,
       evidence_file: evidenceFile,
     };
+    if (input.attempts !== undefined) call.attempts = input.attempts;
+    if (input.retries !== undefined) call.retries = input.retries;
+    if (input.failure_kind !== undefined) call.failure_kind = input.failure_kind;
     this.calls.push(call);
 
     mkdirSync(this.evidenceDir, { recursive: true });

@@ -46,21 +46,7 @@ function loadStore(storePath: string): MockStore {
   return emptyStore();
 }
 
-/** Deterministic 64-dim token-hash embedding (mock only — real vectors come from Pinecone hosted embeddings). */
-export function hashEmbed(text: string, dims = 64): number[] {
-  const vector = Array.from({ length: dims }, () => 0);
-  for (const token of tokenize(text)) {
-    let hash = 2166136261;
-    for (let index = 0; index < token.length; index += 1) {
-      hash ^= token.charCodeAt(index);
-      hash = Math.imul(hash, 16777619) >>> 0;
-    }
-    const slot = hash % dims;
-    vector[slot] = (vector[slot] ?? 0) + 1;
-  }
-  const norm = Math.sqrt(vector.reduce((sum, value) => sum + value * value, 0));
-  return norm === 0 ? vector : vector.map((value) => value / norm);
-}
+export { hashEmbed } from "./embedding.ts";
 
 export function cosine(left: number[], right: number[]): number {
   const length = Math.min(left.length, right.length);
@@ -163,6 +149,12 @@ export class MockPineconeTransport implements HttpTransport {
       status,
       latencyMs: Math.max(0, Math.round(performance.now() - started)),
       text: JSON.stringify(json),
+      attempts: 1,
+      retries: 0,
+      failure_kind: status >= 200 && status < 300 ? "ok" : status === 404 ? "not_found" : "forbidden",
+      failure_detail: null,
+      rate_limit_remaining: null,
+      next_link: null,
       json,
     });
 

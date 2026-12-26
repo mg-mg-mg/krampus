@@ -11,6 +11,7 @@
   "scripts": {
     "audit": "bun run src/cli.ts audit",
     "audit:mock": "MOCK=1 bun run src/cli.ts audit --explain --verify --root examples/mock-run",
+    "e2e:mock": "sh scripts/e2e-mock.sh",
     "verify": "bun run src/cli.ts verify --ledger examples/mock-run/ledger.json --evidence examples/mock-run/evidence",
     "typecheck": "tsc --noEmit",
     "lint": "oxlint --type-aware src/*.ts test/*.ts",

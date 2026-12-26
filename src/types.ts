@@ -1,3 +1,5 @@
+import type { AdapterStatus, FailureKind } from "./resilience.ts";
+
 // Krampus ledger v3 — the single source of truth for ledger.json.
 // Mirrors docs/control-room-spec.md §3-3 (krampus.ledger.v3) field for field.
 
@@ -26,6 +28,8 @@ export type PineconeStep =
   | "documents.upsert"
   | "documents.search"
   | "documents.upsert.forgive"
+  | "vectors.indexes.list"
+  | "vectors.indexes.create"
   | "vectors.upsert"
   | "vectors.query";
 
@@ -46,6 +50,7 @@ export interface Ledger {
 }
 
 export interface RunLog {
+  adapters?: AdapterStatus[];
   id: string;
   trigger: "automation" | "manual" | "forgive";
   sprite: string;
@@ -166,6 +171,9 @@ export interface PineconeCall {
     filter?: Record<string, unknown>;
   };
   http_status: number;
+  attempts?: number;
+  retries?: number;
+  failure_kind?: FailureKind;
   latency_ms: number;
   response_digest: {
     upserted_count?: number;
@@ -328,6 +336,7 @@ export interface GitHubSnapshot {
   issues: GhIssue[];
   commits: GhCommit[];
   forbidden: GhForbidden[];
+  warnings?: string[];
   /** Mock link checker only: evidence url -> HTTP status. Missing means 200. */
   link_status?: Record<string, number>;
 }

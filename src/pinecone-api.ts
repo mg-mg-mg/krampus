@@ -5,17 +5,16 @@
 import type { DocumentSearchRequest, PineconeCall, PineconeDocument, SearchMatch } from "./types.ts";
 import { PINECONE_API_VERSION, type CallRecorder } from "./recorder.ts";
 import type { OtelLogger } from "./logger.ts";
+import { localEmbedding } from "./embedding.ts";
+import type { TransportResult } from "./resilience.ts";
 
-export interface TransportResult {
-  status: number;
-  latencyMs: number;
-  text: string;
-  json: unknown;
-}
+export type { TransportResult } from "./resilience.ts";
 
 export interface HttpTransport {
   send(method: "GET" | "POST", path: string, body: unknown): Promise<TransportResult>;
 }
+
+export const DOCUMENT_BATCH_LIMIT = 96;
 
 export type TransportMode = "documents" | "vector-fallback";
 
@@ -25,7 +24,8 @@ export interface PineconeApiOptions {
   logger: OtelLogger;
   indexName?: string;
   apiVersion?: string;
-  /** Required only for the legacy vector fallback (documents API blocked). */
+  fallbackIndexName?: string;
+  fallbackDimension?: number;
   embed?: (text: string) => number[];
 }
 
@@ -95,9 +95,24 @@ export function searchResponseDigest(matches: SearchMatch[]): PineconeCall["resp
   };
 }
 
-function bodyText(result: TransportResult): string {
-  if (result.text.length > 0) return result.text;
-  return JSON.stringify(result.json ?? {});
+function callDetails(result: TransportResult) {
+  return {
+    httpStatus: result.status,
+    latencyMs: result.latencyMs,
+    attempts: result.attempts,
+    retries: result.retries,
+    failure_kind: result.failure_kind,
+    rawText: result.text || JSON.stringify(result.json ?? {}),
+  };
+}
+
+function checkIndexResponse(method: "GET" | "POST", result: Pick<TransportResult, "status" | "failure_kind">) {
+  if (method === "POST" && result.status === 409) return;
+  if (result.failure_kind !== "ok" || result.status < 200 || result.status >= 300) {
+    throw new Error(
+      `Pinecone connector: ${method} /indexes failed — ${result.failure_kind} (HTTP ${result.status}). Check the connector policy (name prefix krampus-) and the API key.`,
+    );
+  }
 }
 
 export class PineconeApi {
@@ -107,6 +122,9 @@ export class PineconeApi {
   private readonly transport: HttpTransport;
   private readonly recorder: CallRecorder;
   private readonly logger: OtelLogger;
+  private readonly fallbackIndexName: string;
+  private readonly fallbackDimension: number;
+  private fallbackReady?: Promise<unknown>;
   private readonly embed: ((text: string) => number[]) | undefined;
 
   constructor(options: PineconeApiOptions) {
@@ -116,21 +134,21 @@ export class PineconeApi {
     this.indexName = options.indexName ?? "krampus";
     this.apiVersion = options.apiVersion ?? PINECONE_API_VERSION;
     this.embed = options.embed;
+    this.fallbackIndexName = options.fallbackIndexName ?? "krampus-vec";
+    this.fallbackDimension = options.fallbackDimension ?? 512;
   }
 
-  async listIndexes(): Promise<{ status: number; names: string[] }> {
+  async listIndexes(vector = false) {
     const path = "/indexes";
     const result = await this.transport.send("GET", path, undefined);
     const names = parseIndexNames(result.json);
     this.recorder.record({
-      step: "indexes.list",
+      step: vector ? "vectors.indexes.list" : "indexes.list",
       method: "GET",
       path,
       requestDigest: {},
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
       responseDigest: {},
-      rawText: bodyText(result),
+      ...callDetails(result),
     });
     this.logger.info("pinecone.indexes.list", {
       "http.response.status_code": result.status,
@@ -138,77 +156,135 @@ export class PineconeApi {
       "krampus.latency_ms": result.latencyMs,
       "krampus.index_count": names.length,
     });
-    return { status: result.status, names };
+    return { status: result.status, failure_kind: result.failure_kind, names };
   }
 
   async ensureIndex(): Promise<{ created: boolean; status: number }> {
-    const list = await this.listIndexes();
-    if (list.names.includes(this.indexName)) return { created: false, status: list.status };
+    return this.ensure(false);
+  }
+
+  private ensureFallbackIndex() {
+    return (this.fallbackReady ??= this.ensure(true));
+  }
+
+  private async ensure(vector: boolean) {
+    const name = vector ? this.fallbackIndexName : this.indexName;
+    const list = await this.listIndexes(vector);
+    checkIndexResponse("GET", list);
+    if (list.names.includes(name)) return { created: false, status: list.status };
     const path = "/indexes";
-    const body = {
-      name: this.indexName,
-      deployment: { deployment_type: "managed", cloud: "aws", region: "us-east-1" },
-      schema: {
-        fields: {
-          body: { type: "string", full_text_search: {}, embed: {} },
-          title: { type: "string", full_text_search: {} },
-        },
-      },
-    };
+    const body = vector
+      ? {
+          name,
+          dimension: this.fallbackDimension,
+          metric: "cosine",
+          spec: { serverless: { cloud: "aws", region: "us-east-1" } },
+        }
+      : {
+          name,
+          deployment: { deployment_type: "managed", cloud: "aws", region: "us-east-1" },
+          schema: {
+            fields: {
+              body: { type: "string", full_text_search: {}, embed: {} },
+              title: { type: "string", full_text_search: {} },
+            },
+          },
+        };
     const result = await this.transport.send("POST", path, body);
     this.recorder.record({
-      step: "indexes.create",
+      step: vector ? "vectors.indexes.create" : "indexes.create",
       method: "POST",
       path,
       requestDigest: {},
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
       responseDigest: {},
-      rawText: bodyText(result),
+      ...callDetails(result),
     });
     this.logger.info("pinecone.indexes.create", {
       "http.response.status_code": result.status,
       "url.path": path,
       "krampus.latency_ms": result.latencyMs,
-      "krampus.index_name": this.indexName,
+      "krampus.index_name": name,
     });
+    checkIndexResponse("POST", result);
     const created = result.status >= 200 && result.status < 300;
     return { created, status: result.status };
+  }
+
+  private embedding(text: string) {
+    return this.embed?.(text) ?? localEmbedding(text, this.fallbackDimension);
+  }
+
+  private shouldFallback(result: TransportResult) {
+    return (
+      (result.status === 403 && this.embed !== undefined) ||
+      (result.status === 404 && (this.embed !== undefined || result.failure_kind === "not_found"))
+    );
   }
 
   async upsertDocuments(
     namespace: string,
     documents: PineconeDocument[],
     step: "documents.upsert" | "documents.upsert.forgive",
-  ): Promise<{ status: number; upserted: number; transport: TransportMode }> {
-    if (this.transportMode === "vector-fallback") {
-      return this.upsertVectorsFromDocuments(namespace, documents, step);
+  ): Promise<{ status: number; upserted: number; embed_total_tokens: number; transport: TransportMode }> {
+    let status = 200;
+    let upserted = 0;
+    let embed_total_tokens = 0;
+    const vector = this.transportMode === "vector-fallback";
+    const path = vector
+      ? `/indexes/${this.fallbackIndexName}/vectors/upsert`
+      : `/indexes/${this.indexName}/namespaces/${namespace}/documents/upsert`;
+    for (let offset = 0; offset < documents.length; offset += DOCUMENT_BATCH_LIMIT) {
+      const batch = documents.slice(offset, offset + DOCUMENT_BATCH_LIMIT);
+      let body: unknown = { documents: batch };
+      if (vector) {
+        await this.ensureFallbackIndex();
+        const vectors = batch.map((doc) => ({
+          id: doc._id,
+          values: this.embedding(`${doc.title}\n${doc.body}`),
+          metadata: {
+            title: doc.title,
+            repo: doc.repo,
+            year: doc.year,
+            kind: doc.kind,
+            rule_id: doc.rule_id,
+            evidence_url: doc.evidence_url,
+            ...(doc.anchor_path === null ? {} : { anchor_path: doc.anchor_path }),
+            status: doc.status,
+            forgiven_count: doc.forgiven_count,
+          },
+        }));
+
+        body = { vectors, namespace };
+      }
+      const result = await this.transport.send("POST", path, body);
+      const digest = parseUpsertDigest(result.json);
+      this.recorder.record({
+        step: vector ? "vectors.upsert" : step,
+        method: "POST",
+        path,
+        requestDigest: { namespace, documents: batch.length },
+        responseDigest: digest,
+        ...callDetails(result),
+      });
+      this.logger.info(vector ? "pinecone.vectors.upsert" : "pinecone.documents.upsert", {
+        "http.response.status_code": result.status,
+        "url.path": path,
+        "krampus.latency_ms": result.latencyMs,
+        "krampus.namespace": namespace,
+        "krampus.documents": batch.length,
+        "krampus.original_step": step,
+      });
+      if (!vector && this.shouldFallback(result)) {
+        this.switchToVectorFallback(`documents/upsert returned HTTP ${result.status}`);
+        // Replay earlier chunks too so the vector index contains the entire namespace.
+        const fallback = await this.upsertDocuments(namespace, documents, step);
+        return { ...fallback, embed_total_tokens: fallback.embed_total_tokens + embed_total_tokens };
+      }
+      if (status >= 200 && status < 300) status = result.status;
+      upserted += digest.upserted_count ?? 0;
+      embed_total_tokens += digest.embed_total_tokens ?? 0;
     }
-    const path = `/indexes/${this.indexName}/namespaces/${namespace}/documents/upsert`;
-    const result = await this.transport.send("POST", path, { documents });
-    const digest = parseUpsertDigest(result.json);
-    this.recorder.record({
-      step,
-      method: "POST",
-      path,
-      requestDigest: { namespace, documents: documents.length },
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
-      responseDigest: digest,
-      rawText: bodyText(result),
-    });
-    this.logger.info("pinecone.documents.upsert", {
-      "http.response.status_code": result.status,
-      "url.path": path,
-      "krampus.latency_ms": result.latencyMs,
-      "krampus.namespace": namespace,
-      "krampus.documents": documents.length,
-    });
-    if ((result.status === 403 || result.status === 404) && this.embed !== undefined) {
-      this.switchToVectorFallback(`documents/upsert returned HTTP ${result.status}`);
-      return this.upsertVectorsFromDocuments(namespace, documents, step);
-    }
-    return { status: result.status, upserted: digest.upserted_count ?? 0, transport: "documents" };
+    return { status, upserted, embed_total_tokens, transport: this.transportMode };
   }
 
   async search(
@@ -234,10 +310,8 @@ export class PineconeApi {
         top_k: request.top_k,
         filter: request.filter,
       },
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
       responseDigest: searchResponseDigest(matches),
-      rawText: bodyText(result),
+      ...callDetails(result),
     });
     this.logger.info("pinecone.documents.search", {
       "http.response.status_code": result.status,
@@ -246,7 +320,7 @@ export class PineconeApi {
       "krampus.namespace": namespace,
       "krampus.match_count": matches.length,
     });
-    if ((result.status === 403 || result.status === 404) && this.embed !== undefined) {
+    if (this.shouldFallback(result)) {
       this.switchToVectorFallback(`documents/search returned HTTP ${result.status}`);
       return this.queryVectorsFallback(namespace, request);
     }
@@ -262,59 +336,14 @@ export class PineconeApi {
     });
   }
 
-  private async upsertVectorsFromDocuments(
-    namespace: string,
-    documents: PineconeDocument[],
-    step: "documents.upsert" | "documents.upsert.forgive",
-  ): Promise<{ status: number; upserted: number; transport: TransportMode }> {
-    if (this.embed === undefined) {
-      return { status: 0, upserted: 0, transport: this.transportMode };
-    }
-    const vectors = documents.map((doc) => ({
-      id: doc._id,
-      values: this.embed?.(`${doc.title}\n${doc.body}`) ?? [],
-      metadata: {
-        title: doc.title,
-        repo: doc.repo,
-        year: doc.year,
-        kind: doc.kind,
-        rule_id: doc.rule_id,
-        evidence_url: doc.evidence_url,
-        anchor_path: doc.anchor_path,
-        status: doc.status,
-        forgiven_count: doc.forgiven_count,
-      },
-    }));
-    const path = `/indexes/${this.indexName}/vectors/upsert`;
-    const result = await this.transport.send("POST", path, { vectors, namespace });
-    const digest = parseUpsertDigest(result.json);
-    this.recorder.record({
-      step: "vectors.upsert",
-      method: "POST",
-      path,
-      requestDigest: { namespace, documents: documents.length },
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
-      responseDigest: digest,
-      rawText: bodyText(result),
-    });
-    this.logger.info("pinecone.vectors.upsert", {
-      "http.response.status_code": result.status,
-      "url.path": path,
-      "krampus.namespace": namespace,
-      "krampus.documents": documents.length,
-      "krampus.original_step": step,
-    });
-    return { status: result.status, upserted: digest.upserted_count ?? 0, transport: this.transportMode };
-  }
-
   private async queryVectorsFallback(
     namespace: string,
     request: DocumentSearchRequest,
   ): Promise<{ status: number; matches: SearchMatch[]; transport: TransportMode }> {
     const queryText = request.score_by[0]?.query ?? "";
-    const vector = this.embed?.(queryText) ?? [];
-    const path = `/indexes/${this.indexName}/query`;
+    await this.ensureFallbackIndex();
+    const vector = this.embedding(queryText);
+    const path = `/indexes/${this.fallbackIndexName}/query`;
     const body = {
       namespace,
       topK: request.top_k,
@@ -335,10 +364,8 @@ export class PineconeApi {
         top_k: request.top_k,
         filter: request.filter,
       },
-      httpStatus: result.status,
-      latencyMs: result.latencyMs,
       responseDigest: searchResponseDigest(matches),
-      rawText: bodyText(result),
+      ...callDetails(result),
     });
     this.logger.info("pinecone.vectors.query", {
       "http.response.status_code": result.status,

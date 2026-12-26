@@ -16,6 +16,8 @@ import { renderControlRoom } from "./render.ts";
 import { parseLedger } from "./schema.ts";
 import { OtelLogger } from "./logger.ts";
 import { CallRecorder } from "./recorder.ts";
+import { localEmbedding } from "./embedding.ts";
+import { AdapterStatusTracker, retryPolicyFromEnv, type RetryEvent } from "./resilience.ts";
 import { PineconeApi } from "./pinecone-api.ts";
 import { buildMockRuntime, INDEX_NAME, MOCK_GATEWAY_LABEL } from "./mock-runtime.ts";
 import {
@@ -117,16 +119,51 @@ async function buildSpriteRuntime(root: string, startSequence: number): Promise<
     gatewayLabel: MOCK_GATEWAY_LABEL,
     startSequence,
   });
-  const transport = new SpritesPineconeTransport({ gatewayBaseUrl: pineconeBase });
-  const pinecone = new PineconeApi({ transport, recorder, logger, indexName: INDEX_NAME });
-  const github = new GitHubGatewayClient({ gatewayBaseUrl: githubBase });
+  const policy = retryPolicyFromEnv(process.env);
+  const githubTracker = new AdapterStatusTracker("github", "oauth-connector");
+  const pineconeTracker = new AdapterStatusTracker("pinecone", "documents");
+  const onRetry = (provider: string) => (event: RetryEvent) =>
+    logger.warn("adapter.retry", {
+      "krampus.provider": provider,
+      "krampus.attempt": event.attempt,
+      "http.response.status_code": event.status ?? 0,
+      "krampus.failure_kind": event.kind,
+      "krampus.retry_delay_ms": event.delayMs,
+    });
+  const transport = new SpritesPineconeTransport({
+    gatewayBaseUrl: pineconeBase,
+    policy,
+    tracker: pineconeTracker,
+    onRetry: onRetry("pinecone"),
+  });
+  const pinecone = new PineconeApi({
+    transport,
+    recorder,
+    logger,
+    indexName: INDEX_NAME,
+    embed: (text) => localEmbedding(text, 512),
+    fallbackDimension: 512,
+  });
+  const github = new GitHubGatewayClient({
+    gatewayBaseUrl: githubBase,
+    policy,
+    tracker: githubTracker,
+    onRetry: onRetry("github"),
+  });
 
   const runtime: AuditRuntime = {
     mode: "sprite",
+    adapterStatus: () => {
+      pineconeTracker.setTransport(pinecone.transportMode);
+      return [githubTracker.snapshot(), pineconeTracker.snapshot()];
+    },
     sprite: "krampus-1",
     now,
     loadSnapshot: () => collectGitHubSnapshot(github, { since: "2023-01-01T00:00:00Z", now }),
     checkLink: async (url: string) => {
+      const status = githubTracker.snapshot();
+      if (status.rate_limit_remaining === 0) return 429;
+      if (status.last_status === 401) return 401;
       const apiPath = githubLinkToApiPath(url);
       if (apiPath === null) return 404;
       const response = await github.get(apiPath);
@@ -138,7 +175,7 @@ async function buildSpriteRuntime(root: string, startSequence: number): Promise<
   };
   return {
     runtime,
-    forgiveRuntime: { root, sprite: "krampus-1", now, pinecone, recorder, logger },
+    forgiveRuntime: { ...runtime, root },
   };
 }
 
@@ -222,6 +259,12 @@ async function commandAudit(args: Args): Promise<number> {
   console.log(`calls         ${ledger.pinecone_calls.length} gateway call(s) · evidence ${paths.evidenceDir}`);
   console.log(`html          ${result.htmlPath}`);
   console.log(`self-grade    ${ledger.self_verification.headline}`);
+  if (ledger.run.adapters) {
+    const summary = ledger.run.adapters.map(
+      (a) => `${a.provider}: ${a.state} · ${a.provider === "pinecone" ? a.transport + " · " : ""}${a.note}`,
+    );
+    console.log(`adapters      ${summary.join(" | ")}`);
+  }
   if (args.flags.has("explain")) printExplain(ledger);
   if (args.flags.has("verify")) {
     console.log("\nSelf-verification:");

@@ -62,9 +62,41 @@ export function buildMockRuntime(options: MockRuntimeOptions): MockRuntimeBundle
     logger,
     indexName: INDEX_NAME,
     embed: (text) => hashEmbed(text),
+    fallbackDimension: 64,
   });
   const runtime: AuditRuntime = {
     mode: "mock",
+    adapterStatus: () => {
+      const calls = recorder.calls;
+      const failures = calls.filter((call) => call.http_status < 200 || call.http_status >= 300);
+      const last = failures.at(-1);
+      return [
+        {
+          provider: "github",
+          state: "ok",
+          transport: "mock-fixture",
+          requests: 0,
+          retries: 0,
+          failures: 0,
+          last_status: null,
+          last_error: null,
+          rate_limit_remaining: null,
+          note: "local fixture — no network call",
+        },
+        {
+          provider: "pinecone",
+          state: !last ? "ok" : failures.length === calls.length ? "failed" : "degraded",
+          transport: "mock-gateway",
+          requests: calls.length,
+          retries: 0,
+          failures: failures.length,
+          last_status: calls.at(-1)?.http_status ?? null,
+          last_error: last ? `${last.failure_kind}: HTTP ${last.http_status}` : null,
+          rate_limit_remaining: null,
+          note: `${calls.length} mock gateway call${calls.length === 1 ? "" : "s"} — no network call`,
+        },
+      ];
+    },
     sprite: "mock-local",
     now,
     loadSnapshot: async () => JSON.parse(JSON.stringify(snapshot)) as GitHubSnapshot,
@@ -73,6 +105,6 @@ export function buildMockRuntime(options: MockRuntimeOptions): MockRuntimeBundle
     recorder,
     logger,
   };
-  const forgiveRuntime: ForgiveRuntime = { root: options.root, sprite: "mock-local", now, pinecone, recorder, logger };
+  const forgiveRuntime: ForgiveRuntime = { ...runtime, root: options.root };
   return { runtime, forgiveRuntime, snapshot };
 }

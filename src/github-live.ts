@@ -5,6 +5,20 @@
 import type { GhCommit, GhForbidden, GhIssue, GhPull, GhRepo, GitHubSnapshot } from "./types.ts";
 import type { GitHubGatewayClient } from "./gateway-transport.ts";
 
+import type { FailureKind } from "./resilience.ts";
+
+export class GitHubAdapterError extends Error {
+  override name = "GitHubAdapterError";
+  readonly kind: FailureKind;
+  readonly status: number;
+
+  constructor(message: string, kind: FailureKind, status: number) {
+    super(message);
+    this.kind = kind;
+    this.status = status;
+  }
+}
+
 export interface GitHubCollectOptions {
   since: string;
   maxRepos?: number;
@@ -90,50 +104,93 @@ export async function collectGitHubSnapshot(
   const maxRepos = options.maxRepos ?? 40;
   const maxPages = options.maxPages ?? 2;
   const forbidden: GhForbidden[] = [];
+  const warnings: string[] = [];
+  const identity = await client.get("/user");
+  if (identity.failure_kind !== "ok" || identity.status < 200 || identity.status >= 300) {
+    throw new GitHubAdapterError(
+      `GitHub connector: GET /user failed — ${identity.failure_kind} (HTTP ${identity.status}). Reconnect the GitHub connector (sprite-env connectors find github) and rerun.`,
+      identity.failure_kind,
+      identity.status,
+    );
+  }
+  const login = str(asObject(identity.json)?.login)?.trim();
+  if (!login)
+    throw new GitHubAdapterError("GitHub connector: /user returned no login", "invalid_response", identity.status);
 
-  const userResponse = await client.get("/user");
-  const userRecord = asObject(userResponse.json);
-  const login = str(userRecord?.login) ?? "";
+  let exhausted = identity.rate_limit_remaining === 0;
+  let unauthorized = false;
+  let failed = false;
+  type Target = Pick<GhRepo, "repo" | "url">;
+  function skip(repo: Target, status: number) {
+    forbidden.push({
+      repo: repo.repo,
+      type: "repo",
+      url: repo.url,
+      title: repo.url === "/user/repos" ? "repositories" : repo.repo,
+      status,
+    });
+  }
+
+  async function get(path: string, repo: Target) {
+    if (failed || unauthorized || exhausted) return null;
+    const result = await client.get(path);
+    exhausted = result.rate_limit_remaining === 0;
+    if (result.failure_kind === "ok") return result;
+    failed = true;
+    skip(repo, result.status);
+    unauthorized = result.status === 401;
+    warnings.push(
+      unauthorized
+        ? "github: 401 unauthorized — credential rejected"
+        : `github: ${repo.repo} — ${result.failure_kind} (HTTP ${result.status})`,
+    );
+    return null;
+  }
+
+  async function pages(path: string, repo: Target, cap = 2) {
+    const entries: unknown[] = [];
+    const first = `${path}&per_page=100`;
+    for (let page = 1; page <= cap; page++) {
+      const response = await get(page === 1 ? first : `${first}&page=${page}`, repo);
+      if (!response) break;
+      const batch = asArray(response.json);
+      entries.push(...batch);
+      if (response.next_link === null && batch.length !== 100) break;
+    }
+    return entries;
+  }
 
   const repos: GhRepo[] = [];
-  for (let page = 1; page <= maxPages; page += 1) {
-    const response = await client.get(`/user/repos?type=owner&sort=pushed&per_page=100&page=${page}`);
-    if (response.status === 403) {
-      forbidden.push({ repo: "user/repos", type: "repo", url: "/user/repos", title: "repositories", status: 403 });
-      break;
-    }
-    const batch = asArray(response.json);
-    for (const entry of batch) {
-      const record = asObject(entry);
-      const fullName = str(record?.full_name);
-      const url = str(record?.html_url);
-      if (record === null || fullName === null || url === null) continue;
-      repos.push({
-        repo: fullName,
-        url,
-        fork: record.fork === true,
-        archived: record.archived === true,
-        archived_at: null,
-        created_at: str(record.created_at) ?? options.since,
-        pushed_at: str(record.pushed_at) ?? str(record.created_at) ?? options.since,
-      });
-    }
-    if (batch.length < 100) break;
+  const listing = { repo: "user/repos", url: "/user/repos" };
+  for (const entry of await pages("/user/repos?type=owner&sort=pushed", listing, maxPages)) {
+    const record = asObject(entry);
+    const fullName = str(record?.full_name);
+    const url = str(record?.html_url);
+    if (record === null || fullName === null || url === null) continue;
+    repos.push({
+      repo: fullName,
+      url,
+      fork: record.fork === true,
+      archived: record.archived === true,
+      archived_at: null,
+      created_at: str(record.created_at) ?? options.since,
+      pushed_at: str(record.pushed_at) ?? str(record.created_at) ?? options.since,
+    });
   }
 
   const pulls: GhPull[] = [];
   const issues: GhIssue[] = [];
   const commits: GhCommit[] = [];
 
-  for (const repo of repos.slice(0, maxRepos)) {
-    const pullResponse = await client.get(
-      `/repos/${repo.repo}/pulls?state=all&sort=updated&direction=desc&per_page=100`,
-    );
-    if (pullResponse.status === 403) {
-      forbidden.push({ repo: repo.repo, type: "repo", url: repo.url, title: repo.repo, status: 403 });
-      continue;
-    }
-    for (const entry of asArray(pullResponse.json)) {
+  const selected = repos.slice(0, maxRepos);
+  let started = 0;
+  const since = encodeURIComponent(options.since);
+  for (const repo of selected) {
+    if (exhausted || unauthorized) break;
+    failed = false;
+    started++;
+    const base = `/repos/${repo.repo}`;
+    for (const entry of await pages(`${base}/pulls?state=all&sort=updated&direction=desc`, repo)) {
       const record = asObject(entry);
       const number = num(record?.number);
       const title = str(record?.title);
@@ -160,42 +217,33 @@ export async function collectGitHubSnapshot(
       });
     }
 
-    const issueResponse = await client.get(
-      `/repos/${repo.repo}/issues?state=all&since=${encodeURIComponent(options.since)}&per_page=100`,
-    );
-    if (issueResponse.status !== 403) {
-      for (const entry of asArray(issueResponse.json)) {
-        const record = asObject(entry);
-        if (record === null || record.pull_request !== undefined) continue;
-        const number = num(record.number);
-        const title = str(record.title);
-        const url = str(record.html_url);
-        const user = asObject(record.user);
-        const createdAt = str(record.created_at);
-        if (number === null || title === null || url === null || createdAt === null) continue;
-        const state = record.state === "closed" ? "closed" : "open";
-        const stateReason = str(record.state_reason);
-        issues.push({
-          repo: repo.repo,
-          number,
-          title,
-          url,
-          state,
-          author: str(user?.login) ?? "unknown",
-          created_at: createdAt,
-          updated_at: str(record.updated_at) ?? createdAt,
-          closed_at: str(record.closed_at),
-          closed_reason: state === "closed" ? (stateReason === "not_planned" ? "not_planned" : "completed") : null,
-          duplicate_of: null,
-        });
-      }
+    for (const entry of await pages(`${base}/issues?state=all&since=${since}`, repo)) {
+      const record = asObject(entry);
+      if (record === null || record.pull_request !== undefined) continue;
+      const number = num(record.number);
+      const title = str(record.title);
+      const url = str(record.html_url);
+      const user = asObject(record.user);
+      const createdAt = str(record.created_at);
+      if (number === null || title === null || url === null || createdAt === null) continue;
+      const state = record.state === "closed" ? "closed" : "open";
+      const stateReason = str(record.state_reason);
+      issues.push({
+        repo: repo.repo,
+        number,
+        title,
+        url,
+        state,
+        author: str(user?.login) ?? "unknown",
+        created_at: createdAt,
+        updated_at: str(record.updated_at) ?? createdAt,
+        closed_at: str(record.closed_at),
+        closed_reason: state === "closed" ? (stateReason === "not_planned" ? "not_planned" : "completed") : null,
+        duplicate_of: null,
+      });
     }
 
-    const commitResponse = await client.get(
-      `/repos/${repo.repo}/commits?since=${encodeURIComponent(options.since)}&per_page=100`,
-    );
-    if (commitResponse.status === 403) continue;
-    for (const entry of asArray(commitResponse.json)) {
+    for (const entry of await pages(`${base}/commits?since=${since}`, repo)) {
       const record = asObject(entry);
       const sha = str(record?.sha);
       const url = str(record?.html_url);
@@ -206,8 +254,8 @@ export async function collectGitHubSnapshot(
       if (record === null || sha === null || url === null || message === null || committedAt === null) continue;
       let todo: GhCommit["todo"] = null;
       if (TODO_PATTERN.test(message)) {
-        const detail = await client.get(`/repos/${repo.repo}/commits/${sha}`);
-        const files = asArray(asObject(detail.json)?.files);
+        const detail = await get(`${base}/commits/${sha}`, repo);
+        const files = asArray(asObject(detail?.json)?.files);
         todo = findTodoAnchor(files);
       }
       const authorLogin = str(asObject(record.author)?.login);
@@ -223,7 +271,14 @@ export async function collectGitHubSnapshot(
     }
   }
 
+  if (exhausted) {
+    const skipped = selected.slice(started);
+    for (const repo of skipped) skip(repo, 429);
+    warnings.push(`rate limit exhausted after ${started} repos — ${skipped.length} repos skipped`);
+  }
+
   return {
+    warnings,
     fetched_at: (options.now ?? (() => new Date()))().toISOString(),
     user: { login },
     repos,

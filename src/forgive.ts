@@ -6,15 +6,12 @@
 import { join } from "node:path";
 import type { Checkpoint, ExcludedCandidate, ForgivenessEntry, Ledger, LedgerItem } from "./types.ts";
 import { ledgerContentSha256, receiptHashOf } from "./canonical.ts";
-import { buildReceipt } from "./audit.ts";
+import { buildReceipt, type AuditRuntime } from "./audit.ts";
 import { sourceTypeOfId } from "./rules.ts";
 import { toPineconeDocument } from "./documents.ts";
 import { computeSelfVerification } from "./self-grade.ts";
 import { renderControlRoom } from "./render.ts";
 import { kstDate, runIdFor } from "./time.ts";
-import type { PineconeApi } from "./pinecone-api.ts";
-import type { CallRecorder } from "./recorder.ts";
-import type { OtelLogger } from "./logger.ts";
 import {
   copyEvidenceToPublic,
   krampusPaths,
@@ -26,13 +23,11 @@ import {
   writeLedgerFile,
 } from "./store.ts";
 
-export interface ForgiveRuntime {
+export interface ForgiveRuntime extends Pick<
+  AuditRuntime,
+  "adapterStatus" | "sprite" | "now" | "pinecone" | "recorder" | "logger"
+> {
   root: string;
-  sprite: string;
-  now: () => Date;
-  pinecone: PineconeApi;
-  recorder: CallRecorder;
-  logger: OtelLogger;
 }
 
 export interface ForgiveResult {
@@ -146,6 +141,8 @@ export async function forgiveItem(runtime: ForgiveRuntime, itemId: string): Prom
     next_run_at: ledger.run.next_run_at,
   };
 
+  if (runtime.adapterStatus) ledger.run.adapters = runtime.adapterStatus();
+
   const entry: ForgivenessEntry = {
     id: `fg-${String(ledger.forgiveness_log.length + 1).padStart(3, "0")}`,
     item_id: itemId,
@@ -160,9 +157,6 @@ export async function forgiveItem(runtime: ForgiveRuntime, itemId: string): Prom
   };
   ledger.forgiveness_log = [...ledger.forgiveness_log, entry];
 
-  // 5. Self-grade and render.
-  const html = refreshSelfGrade(ledger, now, paths.evidenceDir);
-
   const checkpoint: Checkpoint = {
     checkpoint_id: checkpointId,
     at: now.toISOString(),
@@ -175,6 +169,7 @@ export async function forgiveItem(runtime: ForgiveRuntime, itemId: string): Prom
   };
   ledger.checkpoints = [...ledger.checkpoints, checkpoint];
 
+  const html = refreshSelfGrade(ledger, now, paths.evidenceDir);
   writeLedgerFile(paths, ledger);
   const htmlPath = writeHtmlFile(paths, html);
   runtime.recorder.appendCallsJsonl(join(paths.evidenceDir, "calls.jsonl"));
