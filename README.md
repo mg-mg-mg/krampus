@@ -226,7 +226,7 @@ Example: [`examples/mock-run/public/index.html`](examples/mock-run/public/index.
 > that window (all after the 17:00 KST opening).
 
 - Team: **mg_nomad / Independent**
-- First commit: `FIRST_COMMIT_PLACEHOLDER` (verify with `git log --format=%cI | tail -1`)
+- First commit: `41f447b` at `2026-12-26T17:18:46+09:00` (earliest commit, verified with `git log --format=%cI | tail -1`)
 - Timeline: 2026-12-26 — repo, ledger v3 schema, rules, Repeat Offender, forgive checkpoints,
   resurrection plan, Control Room, self-grade, mock fixture run, tests → 12-26 night: live Sprite
   run, connector evidence → 12-27..12-30: 23:59 automation, residual hardening → 12-31/01-01: demo,
