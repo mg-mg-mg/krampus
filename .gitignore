@@ -1,0 +1,9 @@
+node_modules/
+.cache/
+scratch*/
+*.log
+.env
+.env.*
+.DS_Store
+out/
+*.tsbuildinfo

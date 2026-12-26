@@ -1,0 +1,32 @@
+{
+  "name": "krampus",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Krampus — a personal agent on Fly.io Sprites that issues Official Coal Receipts for your broken promises and remembers the repeat offenders in Pinecone.",
+  "license": "MIT",
+  "bin": {
+    "krampus": "./krampus"
+  },
+  "type": "module",
+  "scripts": {
+    "audit": "bun run src/cli.ts audit",
+    "audit:mock": "MOCK=1 bun run src/cli.ts audit --explain --verify --root examples/mock-run",
+    "verify": "bun run src/cli.ts verify --ledger examples/mock-run/ledger.json --evidence examples/mock-run/evidence",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint --type-aware src/*.ts test/*.ts",
+    "fmt": "oxfmt src/*.ts test/*.ts package.json tsconfig.json .oxlintrc.json .oxfmtrc.json",
+    "fmt:check": "oxfmt --check src/*.ts test/*.ts package.json tsconfig.json .oxlintrc.json .oxfmtrc.json",
+    "test": "bun test test"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.4.5",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.5"
+}

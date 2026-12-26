@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krampus Control Room — receipt-2026-12-26</title>
+<style>
+:root{--soot:#0B0B0F;--coal:#17171E;--phosphor:#39FF7A;--ivory:#F4ECD8;--ink:#1B1A17;--ember:#FF3B30;--brass:#FFC53D;--frost:#7FE3FF;--muted:#6b6b75;--line:#2a2a33;--font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--soot);color:var(--ivory);font-family:var(--font-mono);font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
+a{color:var(--frost);text-decoration:underline;overflow-wrap:anywhere}
+a:focus-visible{outline:3px solid var(--phosphor);outline-offset:2px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.ticker{overflow:hidden;white-space:nowrap;border-bottom:1px solid var(--line);background:#101016;color:var(--brass);font-size:12px;letter-spacing:.08em;text-transform:uppercase;padding:4px 0}
+.ticker span{display:inline-block;padding-left:100%;animation:marquee 40s linear infinite}
+.ticker:hover span{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+.lights{display:flex;gap:10px;justify-content:center;padding:10px 0 2px}
+.bulb{width:12px;height:12px;border-radius:50%;display:inline-block;animation:blink 1.6s steps(2) infinite}
+.bulb:nth-child(4n+1){background:var(--ember)}
+.bulb:nth-child(4n+2){background:var(--brass);animation-delay:.2s}
+.bulb:nth-child(4n+3){background:var(--phosphor);animation-delay:.4s}
+.bulb:nth-child(4n+4){background:var(--frost);animation-delay:.6s}
+@keyframes blink{0%{opacity:1}100%{opacity:.35}}
+header.head{display:flex;gap:18px;align-items:flex-start;padding:10px 0 4px}
+.ascii{color:var(--phosphor);font-size:13px;line-height:1.15;margin:0;flex:0 0 auto}
+.head h1{font-size:clamp(18px,3.4vw,28px);letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px;line-height:1.2}
+.head .sub{color:var(--ivory);font-size:13px;margin:2px 0}
+.head .sub b{color:var(--brass)}
+.mockbar{background:var(--ember);color:var(--soot);font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:8px 14px;margin:10px 0;border:3px double var(--soot);text-align:center}
+.tinsel{height:4px;background:repeating-linear-gradient(90deg,var(--brass) 0 8px,var(--ember) 8px 16px,var(--phosphor) 16px 24px);margin:6px 0}
+.panel{position:relative;background:var(--coal);border:1px solid var(--line);border-radius:4px;padding:16px;margin:14px 0;break-inside:avoid}
+.panel.scan::before{content:"";position:absolute;inset:0;border-radius:4px;background:repeating-linear-gradient(rgba(0,0,0,.16) 0 1px,transparent 1px 3px);opacity:.08;pointer-events:none}
+.panel h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;font-weight:700;color:var(--ivory)}
+.panel h2 .pno{color:var(--phosphor);margin-right:8px}
+.panel h3{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:16px 0 6px;color:var(--brass)}
+.receipt{background:var(--ivory);color:var(--ink);border-color:var(--ink)}
+.receipt h2{color:var(--ink)}
+.receipt h2 .pno{color:var(--ink);background:var(--ember);padding:0 6px}
+.receipt-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
+.receipt-title{font-size:clamp(20px,4.2vw,30px);font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.kv{margin:2px 0;font-size:14px}
+.stamp{display:inline-block;background:var(--ember);color:var(--soot);border:3px double var(--soot);padding:6px 14px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;transform:rotate(-6deg);font-size:clamp(18px,4.2vw,30px);line-height:1.1}
+.stamp.sm{font-size:clamp(14px,2.6vw,20px);padding:4px 10px}
+.stamp.fail{background:var(--soot);color:var(--ember);border-color:var(--ember)}
+.perf{border-top:2px dashed rgba(27,26,23,.45);margin:12px 0}
+.meter-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.meter{flex:1 1 120px;height:14px;border:1px solid var(--ink);min-width:80px}
+.meter i{display:block;height:100%;background:var(--ember)}
+.barcode{height:28px;margin-top:10px;opacity:.85;background:repeating-linear-gradient(90deg,var(--ink) 0 2px,transparent 2px 4px,var(--ink) 4px 5px,transparent 5px 9px,var(--ink) 9px 12px,transparent 12px 14px)}
+.micro{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:#101016;padding:5px 9px;font-size:13px}
+.chip.pass{border-color:var(--phosphor);color:var(--phosphor)}
+.chip.fail{border-color:var(--ember);color:var(--ember)}
+.headline{font-size:17px;font-weight:700;letter-spacing:.06em;margin:0 0 8px}
+.headline.pass{color:var(--phosphor)}
+.headline.fail{color:var(--ember)}
+.p2top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
+details{margin-top:4px}
+details summary{cursor:pointer;color:var(--frost);text-decoration:underline}
+pre{background:#000;color:var(--ivory);padding:10px;overflow-x:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.row{border-top:1px solid #24242c;padding:10px 0}
+.row:first-child{border-top:0}
+.rowline{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline}
+.rchip{color:var(--phosphor);font-size:12.5px;border:1px solid var(--phosphor);padding:1px 6px;white-space:nowrap}
+.xchip{color:var(--ember);font-size:12.5px;border:1px solid var(--ember);padding:1px 6px;white-space:nowrap}
+.title{font-weight:700;color:var(--ivory)}
+.repo{color:var(--brass)}
+.age{color:var(--ivory)}
+.verdict{margin:4px 0 0;font-size:14px}
+.reason{margin:4px 0 0;font-size:14px}
+.row.excluded{border-left:3px dashed var(--muted);padding-left:10px}
+.row.nice .rchip{color:var(--brass);border-color:var(--brass)}
+.docket{border-top:1px solid #24242c;padding:12px 0}
+.docket:first-child{border-top:0}
+.dhead{font-size:15px;font-weight:700;margin-bottom:8px}
+.xbadge{display:inline-block;background:var(--ember);color:var(--soot);font-weight:800;padding:1px 8px;margin-right:8px;letter-spacing:.06em}
+.years{display:flex;flex-wrap:wrap;gap:8px}
+.ycard{flex:1 1 220px;border:1px dashed var(--line);background:#101016;padding:8px 10px;font-size:13px;min-width:0}
+.ycard.adopted{border-style:solid;border-color:var(--phosphor)}
+.ycard.rejected{color:var(--muted)}
+.ycard .yname{font-weight:700}
+.ycard.adopted .yname{color:var(--phosphor)}
+.ycard .ymeta{overflow-wrap:anywhere}
+.legend{font-size:12px;color:var(--muted);margin-top:6px}
+.banner{border-left:3px solid var(--frost);background:#101016;padding:6px 10px;margin:0 0 8px;font-size:13px;color:var(--frost);overflow-wrap:anywhere}
+.banner.mock{border-color:var(--ember);color:var(--ember)}
+.banner.warn{border-color:var(--ember);color:var(--ember)}
+.call{border-top:1px solid #24242c;padding:8px 0;display:grid;grid-template-columns:78px minmax(0,1fr);gap:2px 10px;font-size:13px}
+.call .cid{color:var(--brass);font-weight:700}
+.call .step{color:var(--phosphor)}
+.call .http.ok{color:var(--phosphor)}
+.call .http.fail{color:var(--ember);font-weight:700}
+.call .path{overflow-wrap:anywhere;color:var(--ivory)}
+.call .dig{color:var(--ivory);overflow-wrap:anywhere}
+.prompt{color:var(--phosphor);font-size:14px;margin:2px 0}
+.prompt .ms{color:var(--ivory)}
+.woke{font-size:clamp(18px,3.6vw,26px);font-weight:800;letter-spacing:.06em;margin:0 0 6px}
+.runmeta{font-size:13px;margin:2px 0 8px}
+.ckpt{border:1px dashed var(--line);padding:8px 10px;margin:8px 0;font-size:13px;background:#101016;overflow-wrap:anywhere}
+.ckpt .cid{color:var(--brass);font-weight:700}
+.fgrow{border-top:1px solid #24242c;padding:8px 0;font-size:13.5px;overflow-wrap:anywhere}
+.undone{color:var(--muted)}
+.plan{border:1px solid var(--brass);border-radius:6px;padding:14px;margin:12px 0;background:#101016}
+.plan h3{margin-top:0;color:var(--brass)}
+.plan .step{border-top:1px dashed var(--line);padding:6px 0}
+.plan .step b{color:var(--phosphor)}
+.cmd{background:#000;color:var(--ivory);padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
+.p8links{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.foot{margin:18px 0 0;padding:14px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media (max-width:760px){
+  .wrap{padding:0 10px}
+  body{font-size:14px}
+  .ascii{display:none}
+  .panel{padding:12px}
+  .receipt{padding:14px}
+  .call{grid-template-columns:1fr}
+  .ycard{flex-basis:100%}
+}
+@media (prefers-reduced-motion: reduce){
+  .ticker span,.bulb{animation:none !important}
+  .ticker span{padding-left:0}
+  .ticker{white-space:normal}
+}
+@media print{
+  .ticker,.lights{display:none}
+  .panel{break-inside:avoid}
+  body{background:#fff;color:#000}
+}
+</style>
+</head>
+<body>
+<div class="ticker" aria-hidden="true"><span>OFFICIAL COAL RECEIPT · ISSUED EVERY NIGHT AT 23:59 KST · NO APPEALS, ONLY EVIDENCE · OFFICIAL COAL RECEIPT · ISSUED EVERY NIGHT AT 23:59 KST · NO APPEALS, ONLY EVIDENCE</span></div>
+<div class="wrap">
+<p class="mockbar" role="status">MOCK RUN — LOCAL FIXTURES · NOT A LIVE SPRITE RUN · no network calls were made</p>
+<div class="lights" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
+<header class="head">
+    <pre class="ascii" aria-hidden="true">  /\        /\
+  \ \______/ /
+   \  o  o  /
+   _\  ▼  /_
+  /  \___/  \</pre>
+    <div>
+      <h1>KRAMPUS CONTROL ROOM · NAUGHTY LIST DIVISION</h1>
+      <p class="sub">SPRITE: <b>mock-local</b></p>
+      <p class="sub">RUN run-20261226-1718 · LEDGER v2 · ISSUED 2026-12-26 17:18 KST <span data-utc="2026-12-26T08:18:14.545Z"></span></p>
+    </div>
+  </header>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel receipt" id="p1" aria-labelledby="p1-title">
+  <h2 id="p1-title"><span class="pno">P1</span> OFFICIAL COAL RECEIPT</h2>
+  <div class="receipt-head">
+    <div>
+      <div class="receipt-title">OFFICIAL COAL RECEIPT</div>
+      <div class="kv">SHA-256 ce63afe5bea8…8fc6</div>
+      <div class="kv">ISSUED 2026-12-26 17:18 KST <span data-utc="2026-12-26T08:18:14.545Z"></span></div>
+      <div class="kv">3 NAUGHTY · 4 NICE · 19 EXCLUDED · 1 FORGIVEN</div>
+      <div class="kv">receipt-2026-12-26</div>
+    </div>
+    <div>
+      <div class="stamp" data-count="3" data-item="n:mg-mg-mg/krampus:pr:42">REPEAT OFFENDER ×3</div>
+      <div class="kv">mg-mg-mg/krampus — since 2024</div>
+    </div>
+  </div>
+  <div class="perf"></div>
+  <div class="kv">TOP EVIDENCE <a href="https://github.com/mg-mg-mg/krampus/pull/42" target="_blank" rel="noopener noreferrer" aria-label="evidence for PR #42">[PR #42 ↗]</a> <a href="https://github.com/mg-mg-mg/krampus/issues/18" target="_blank" rel="noopener noreferrer" aria-label="evidence for issue #18">[issue #18 ↗]</a> <a href="https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a" target="_blank" rel="noopener noreferrer" aria-label="evidence for commit 9c8d1f2">[commit 9c8d1f2 ↗]</a></div>
+  <div class="meter-row"><span>NAUGHTY-O-METER</span><span class="meter" role="img" aria-label="3 naughty of 26 candidates"><i style="width:12%"></i></span><span>3/26</span></div>
+  <div class="barcode"></div>
+  <div class="micro">NO REFUNDS · NO EXCUSES · ISSUED 23:59 KST · receipt-2026-12-26</div>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel" id="p2" aria-labelledby="p2-title">
+  <h2 id="p2-title"><span class="pno">P2</span> SELF-GRADE</h2>
+  <div class="p2top">
+    <p class="headline pass">SELF-GRADE 8/8 PASS</p>
+    <span class="stamp sm">SELF-GRADE 8/8 PASS</span>
+  </div>
+  <div class="chips"><span class="chip pass" title="SV1 evidence_link_survival — Evidence links: 8/8 reachable (100%)">[✓ SV1 Evidence links 8/8] PASS</span><span class="chip pass" title="SV2 rule_false_positive_recheck — Rule re-check: 0 false positives / 4">[✓ SV2 False positives 0/4] PASS</span><span class="chip pass" title="SV3 receipt_hash_reproducible — Receipt hash: reproducible (sha256:ce63afe5bea8…)">[✓ SV3 Hash reproducible] PASS</span><span class="chip pass" title="SV4 exclusion_has_reason — Exclusions: 19/19 with a reason">[✓ SV4 Exclusions reasoned 19/19] PASS</span><span class="chip pass" title="SV5 repeat_backed_by_match — Repeat offender: 2/2 badge items backed by Pinecone search matches">[✓ SV5 Repeat backed 2/2] PASS</span><span class="chip pass" title="SV6 pinecone_calls_captured — Pinecone gateway: 19/19 calls captured (HTTP 2xx)">[✓ SV6 Calls captured 19/19] PASS</span><span class="chip pass" title="SV7 no_secret_in_output — Secrets in output: 0">[✓ SV7 Secrets 0/0] PASS</span><span class="chip pass" title="SV8 copy_matches_ledger — Copy vs ledger: 0 numbers outside the ledger (69 tokens checked)">[✓ SV8 Copy vs ledger 0/69] PASS</span></div>
+  <details><summary>How each check is measured</summary><ul><li><b>SV1 evidence_link_survival</b> — PASS · Evidence links: 8/8 reachable (100%)<br>method: GET each item&#39;s evidence URL through the GitHub connector; 200/206/301/302 counts as reachable · threshold: reachable / items &gt;= 0.95</li><li><b>SV2 rule_false_positive_recheck</b> — PASS · Rule re-check: 0 false positives / 4<br>method: re-evaluate every naughty item&#39;s rule_check predicate from its own observed + threshold values · threshold: false positives == 0</li><li><b>SV3 receipt_hash_reproducible</b> — PASS · Receipt hash: reproducible (sha256:ce63afe5bea8…)<br>method: recompute sha256 over the canonical receipt payload (§3-5) and compare with receipt.hash · threshold: recomputed == receipt.hash</li><li><b>SV4 exclusion_has_reason</b> — PASS · Exclusions: 19/19 with a reason<br>method: every excluded candidate must carry a code, a reason and a source URL · threshold: excluded with code + reason + url == all</li><li><b>SV5 repeat_backed_by_match</b> — PASS · Repeat offender: 2/2 badge items backed by Pinecone search matches<br>method: each badge item&#39;s matches must point to an HTTP 200 search call whose response top[] contains the doc _id · threshold: badge items backed / badge items == all</li><li><b>SV6 pinecone_calls_captured</b> — PASS · Pinecone gateway: 19/19 calls captured (HTTP 2xx)<br>method: every gateway call is HTTP 2xx with an evidence_file on disk, and the run has ≥ 1 upsert and ≥ 1 search · threshold: 2xx calls with evidence / all calls == all</li><li><b>SV7 no_secret_in_output</b> — PASS · Secrets in output: 0<br>method: scan ledger JSON + rendered HTML for credential-shaped strings (key headers, auth headers, env key names, connection ids) · threshold: secret pattern hits == 0</li><li><b>SV8 copy_matches_ledger</b> — PASS · Copy vs ledger: 0 numbers outside the ledger (69 tokens checked)<br>method: extract numeric tokens from verdict_reason + resurrection copy and require each one to exist in the item&#39;s ledger facts · threshold: numbers outside the ledger == 0</li></ul></details>
+  <p class="legend">computed_at 2026-12-26 17:18 KST · every number is measured, none is typed by hand</p>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel scan" id="p3" aria-labelledby="p3-title">
+  <h2 id="p3-title"><span class="pno">P3</span> JUDGMENT LEDGER — every candidate, and why</h2>
+  <h3>NAUGHTY (3)</h3>
+  <div class="row " data-item="n:mg-mg-mg/krampus:commit:9c8d1f2" data-kind="naughty" data-rule="N3">
+    <div class="rowline"><span class="rchip">Rule N3 · TODO/FIXME/HACK commit</span><span class="title">Add scheduler skeleton</span><span class="repo">mg-mg-mg/krampus</span> <span class="age">src/sched.ts:118</span><span class="age">63d</span><a href="https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a" target="_blank" rel="noopener noreferrer" aria-label="evidence for commit 9c8d1f2">[commit 9c8d1f2 ↗]</a></div>
+    <p class="verdict">Commit 9c8d1f2 carries a TODO in src/sched.ts:118 — still open after 63 days (Rule N3).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;commit_message matches /\\b(TODO|FIXME|HACK)\\b/ AND path not generated&quot;,
+  &quot;observed&quot;: {
+    &quot;keyword&quot;: &quot;TODO&quot;,
+    &quot;path&quot;: &quot;src/sched.ts&quot;,
+    &quot;line&quot;: 118,
+    &quot;marker_present&quot;: true,
+    &quot;generated_or_vendored&quot;: false
+  },
+  &quot;threshold&quot;: {
+    &quot;min_markers&quot;: 1
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+<div class="row " data-item="n:mg-mg-mg/krampus:issue:18" data-kind="naughty" data-rule="N2">
+    <div class="rowline"><span class="rchip">Rule N2 · idle issue ≥ 30 days</span><span class="title">Nightly audit crashes on missing ledger</span><span class="repo">mg-mg-mg/krampus</span><span class="age">55d</span><a href="https://github.com/mg-mg-mg/krampus/issues/18" target="_blank" rel="noopener noreferrer" aria-label="evidence for issue #18">[issue #18 ↗]</a></div>
+    <p class="verdict">Issue #18 has had no activity for 41 days — 11 days past the 30-day line (Rule N2).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;state=open AND last_activity_age_days&gt;=30&quot;,
+  &quot;observed&quot;: {
+    &quot;state&quot;: &quot;open&quot;,
+    &quot;last_activity_age_days&quot;: 41
+  },
+  &quot;threshold&quot;: {
+    &quot;min_idle_days&quot;: 30
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+<div class="row " data-item="n:mg-mg-mg/tiny-tools:repo:repo" data-kind="naughty" data-rule="N4">
+    <div class="rowline"><span class="rchip">Rule N4 · repo dormant ≥ 90 days</span><span class="title">mg-mg-mg/tiny-tools</span><span class="repo">mg-mg-mg/tiny-tools</span><span class="age">104d</span><a href="https://github.com/mg-mg-mg/tiny-tools" target="_blank" rel="noopener noreferrer" aria-label="evidence for repo">[repo ↗]</a></div>
+    <p class="verdict">mg-mg-mg/tiny-tools has not been pushed to in 104 days — 14 days past the 90-day line (Rule N4).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;fork=false AND archived=false AND days_since_push&gt;=90&quot;,
+  &quot;observed&quot;: {
+    &quot;fork&quot;: false,
+    &quot;archived&quot;: false,
+    &quot;days_since_push&quot;: 104
+  },
+  &quot;threshold&quot;: {
+    &quot;min_dormant_days&quot;: 90
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+  <h3>NICE (4)</h3>
+  <div class="row nice" data-item="p:mg-mg-mg/krampus:issue:7" data-kind="nice" data-rule="P2">
+    <div class="rowline"><span class="rchip">P2 · closed issue</span><span class="title">Pin bun version in CI</span><span class="repo">mg-mg-mg/krampus</span><span class="age">291d</span><a href="https://github.com/mg-mg-mg/krampus/issues/7" target="_blank" rel="noopener noreferrer" aria-label="evidence for issue #7">[issue #7 ↗]</a></div>
+    <p class="verdict">Issue #7 was closed on 2026-04-15 — a kept promise (Rule P2).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;closed_at in auditYear AND author=login&quot;,
+  &quot;observed&quot;: {
+    &quot;state&quot;: &quot;closed&quot;,
+    &quot;closed_at&quot;: &quot;2026-04-15T09:00:00Z&quot;,
+    &quot;closed_at_year&quot;: 2026,
+    &quot;author&quot;: &quot;mg-mg-mg&quot;,
+    &quot;login&quot;: &quot;mg-mg-mg&quot;
+  },
+  &quot;threshold&quot;: {
+    &quot;audit_year&quot;: 2026
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+<div class="row nice" data-item="p:mg-mg-mg/krampus:pr:30" data-kind="nice" data-rule="P1">
+    <div class="rowline"><span class="rchip">P1 · merged PR</span><span class="title">Cache ledger hashes</span><span class="repo">mg-mg-mg/krampus</span><span class="age">239d</span><a href="https://github.com/mg-mg-mg/krampus/pull/30" target="_blank" rel="noopener noreferrer" aria-label="evidence for PR #30">[PR #30 ↗]</a></div>
+    <p class="verdict">PR #30 was merged on 2026-05-03 — a kept promise (Rule P1).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;merged_at in auditYear&quot;,
+  &quot;observed&quot;: {
+    &quot;state&quot;: &quot;merged&quot;,
+    &quot;merged_at&quot;: &quot;2026-05-03T10:00:00Z&quot;,
+    &quot;merged_at_year&quot;: 2026
+  },
+  &quot;threshold&quot;: {
+    &quot;audit_year&quot;: 2026
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+<div class="row nice" data-item="p:mg-mg-mg/ml-notes:repo:repo" data-kind="nice" data-rule="P4">
+    <div class="rowline"><span class="rchip">P4 · 5+ commits</span><span class="title">mg-mg-mg/ml-notes</span><span class="repo">mg-mg-mg/ml-notes</span><span class="age">691d</span><a href="https://github.com/mg-mg-mg/ml-notes" target="_blank" rel="noopener noreferrer" aria-label="evidence for repo">[repo ↗]</a></div>
+    <p class="verdict">mg-mg-mg/ml-notes received 6 commits in 2026 — a kept promise (Rule P4).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;commits_in_audit_year&gt;=5&quot;,
+  &quot;observed&quot;: {
+    &quot;commits_in_audit_year&quot;: 6
+  },
+  &quot;threshold&quot;: {
+    &quot;min_commits&quot;: 5
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+<div class="row nice" data-item="p:mg-mg-mg/santa-cli:repo:repo" data-kind="nice" data-rule="P3">
+    <div class="rowline"><span class="rchip">P3 · new repo</span><span class="title">mg-mg-mg/santa-cli</span><span class="repo">mg-mg-mg/santa-cli</span><span class="age">35d</span><a href="https://github.com/mg-mg-mg/santa-cli" target="_blank" rel="noopener noreferrer" aria-label="evidence for repo">[repo ↗]</a></div>
+    <p class="verdict">mg-mg-mg/santa-cli was created on 2026-11-20 — a new promise (Rule P3).</p>
+    <details><summary>Why this verdict?</summary><pre>{
+  &quot;predicate&quot;: &quot;created_at in auditYear&quot;,
+  &quot;observed&quot;: {
+    &quot;created_at&quot;: &quot;2026-11-20T09:00:00Z&quot;,
+    &quot;created_at_year&quot;: 2026
+  },
+  &quot;threshold&quot;: {
+    &quot;audit_year&quot;: 2026
+  },
+  &quot;passed&quot;: true
+}</pre></details>
+  </div>
+  <h3>EXCLUDED — NOT A BROKEN PROMISE (19)</h3>
+  <div class="row excluded" data-excluded="x:mg-mg-mg/forked-lib:repo:repo" data-code="fork_repo">
+    <div class="rowline"><span class="xchip">X05 fork_repo</span><span class="title">mg-mg-mg/forked-lib</span><span class="repo">mg-mg-mg/forked-lib</span><a href="https://github.com/mg-mg-mg/forked-lib" target="_blank" rel="noopener noreferrer">[repo ↗]</a></div>
+    <p class="reason">Fork — Rule N4 excludes forks on purpose.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X05&quot;,
+  &quot;code&quot;: &quot;fork_repo&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/forked-lib&quot;,
+    &quot;type&quot;: &quot;repo&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/forked-lib&quot;,
+    &quot;title&quot;: &quot;mg-mg-mg/forked-lib&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:commit:77aa10b" data-code="generated_or_vendored">
+    <div class="rowline"><span class="xchip">X11 generated_or_vendored</span><span class="title">chore: bump deps TODO cleanup</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/commit/77aa10b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3" target="_blank" rel="noopener noreferrer">[commit 77aa10b ↗]</a></div>
+    <p class="reason">TODO in node_modules/left-pad/index.js — generated text, not a promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X11&quot;,
+  &quot;code&quot;: &quot;generated_or_vendored&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;commit&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/commit/77aa10b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3&quot;,
+    &quot;title&quot;: &quot;chore: bump deps TODO cleanup&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:commit:88bb20c" data-code="no_permalink">
+    <div class="rowline"><span class="xchip">X12 no_permalink</span><span class="title">TODO: fix later</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/commit/88bb20c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f607" target="_blank" rel="noopener noreferrer">[commit 88bb20c ↗]</a></div>
+    <p class="reason">No permalink to cite → no receipt. Never a verdict without a link.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X12&quot;,
+  &quot;code&quot;: &quot;no_permalink&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;commit&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/commit/88bb20c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f607&quot;,
+    &quot;title&quot;: &quot;TODO: fix later&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:issue:12" data-code="closed_by_author">
+    <div class="rowline"><span class="xchip">X03 closed_by_author</span><span class="title">Idea: Slack digest</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/issues/12" target="_blank" rel="noopener noreferrer">[issue #12 ↗]</a></div>
+    <p class="reason">Issue #12 was closed by its author the same day.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X03&quot;,
+  &quot;code&quot;: &quot;closed_by_author&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;issue&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/issues/12&quot;,
+    &quot;title&quot;: &quot;Idea: Slack digest&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:issue:20" data-code="below_threshold">
+    <div class="rowline"><span class="xchip">X08 below_threshold</span><span class="title">Add dark mode</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/issues/20" target="_blank" rel="noopener noreferrer">[issue #20 ↗]</a></div>
+    <p class="reason">Open issue has been idle for 4 days — under the 30-day line (Rule N2).</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X08&quot;,
+  &quot;code&quot;: &quot;below_threshold&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;issue&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/issues/20&quot;,
+    &quot;title&quot;: &quot;Add dark mode&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:issue:21" data-code="window_outside">
+    <div class="rowline"><span class="xchip">X09 window_outside</span><span class="title">Old backlog item</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/issues/21" target="_blank" rel="noopener noreferrer">[issue #21 ↗]</a></div>
+    <p class="reason">Created on 2025-10-01 — outside the 2026 audit window.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X09&quot;,
+  &quot;code&quot;: &quot;window_outside&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;issue&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/issues/21&quot;,
+    &quot;title&quot;: &quot;Old backlog item&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:issue:22" data-code="bot_authored">
+    <div class="rowline"><span class="xchip">X04 bot_authored</span><span class="title">Bump actions/checkout to v5</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/issues/22" target="_blank" rel="noopener noreferrer">[issue #22 ↗]</a></div>
+    <p class="reason">Opened by dependabot[bot] — not your promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X04&quot;,
+  &quot;code&quot;: &quot;bot_authored&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;issue&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/issues/22&quot;,
+    &quot;title&quot;: &quot;Bump actions/checkout to v5&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:issue:9" data-code="closed_duplicate">
+    <div class="rowline"><span class="xchip">X02 closed_duplicate</span><span class="title">Docs typo</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/issues/9" target="_blank" rel="noopener noreferrer">[issue #9 ↗]</a></div>
+    <p class="reason">Issue #9 was closed as a duplicate of #4 on 2026-02-03.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X02&quot;,
+  &quot;code&quot;: &quot;closed_duplicate&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;issue&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/issues/9&quot;,
+    &quot;title&quot;: &quot;Docs typo&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:12" data-code="window_outside">
+    <div class="rowline"><span class="xchip">X09 window_outside</span><span class="title">Fix flaky test</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/12" target="_blank" rel="noopener noreferrer">[PR #12 ↗]</a></div>
+    <p class="reason">Created on 2025-12-28 — outside the 2026 audit window.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X09&quot;,
+  &quot;code&quot;: &quot;window_outside&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/12&quot;,
+    &quot;title&quot;: &quot;Fix flaky test&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:17" data-code="window_outside">
+    <div class="rowline"><span class="xchip">X09 window_outside</span><span class="title">retry the scheduler</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/17" target="_blank" rel="noopener noreferrer">[PR #17 ↗]</a></div>
+    <p class="reason">Created on 2024-11-10 — outside the 2026 audit window.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X09&quot;,
+  &quot;code&quot;: &quot;window_outside&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/17&quot;,
+    &quot;title&quot;: &quot;retry the scheduler&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:31" data-code="window_outside">
+    <div class="rowline"><span class="xchip">X09 window_outside</span><span class="title">Add retry to scheduler</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/31" target="_blank" rel="noopener noreferrer">[PR #31 ↗]</a></div>
+    <p class="reason">Created on 2025-11-20 — outside the 2026 audit window.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X09&quot;,
+  &quot;code&quot;: &quot;window_outside&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/31&quot;,
+    &quot;title&quot;: &quot;Add retry to scheduler&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:40" data-code="bot_authored">
+    <div class="rowline"><span class="xchip">X04 bot_authored</span><span class="title">Bump lodash from 4.17.20 to 4.17.21</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/40" target="_blank" rel="noopener noreferrer">[PR #40 ↗]</a></div>
+    <p class="reason">Opened by dependabot[bot] — not your promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X04&quot;,
+  &quot;code&quot;: &quot;bot_authored&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/40&quot;,
+    &quot;title&quot;: &quot;Bump lodash from 4.17.20 to 4.17.21&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:41" data-code="closed_wontfix">
+    <div class="rowline"><span class="xchip">X01 closed_wontfix</span><span class="title">Rewrite the CLI</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/41" target="_blank" rel="noopener noreferrer">[PR #41 ↗]</a></div>
+    <p class="reason">PR #41 was closed as not planned on 2026-03-02 — a decision, not a broken promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X01&quot;,
+  &quot;code&quot;: &quot;closed_wontfix&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/41&quot;,
+    &quot;title&quot;: &quot;Rewrite the CLI&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:42" data-code="already_forgiven">
+    <div class="rowline"><span class="xchip">X10 already_forgiven</span><span class="title">Add retry to the scheduler</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/42" target="_blank" rel="noopener noreferrer">[PR #42 ↗]</a></div>
+    <p class="reason">Forgiven on 2026-12-26 — see the forgive log, not the Naughty list.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X10&quot;,
+  &quot;code&quot;: &quot;already_forgiven&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.545Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/42&quot;,
+    &quot;title&quot;: &quot;Add retry to the scheduler&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:45" data-code="below_threshold">
+    <div class="rowline"><span class="xchip">X08 below_threshold</span><span class="title">Bump transitive deps</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/45" target="_blank" rel="noopener noreferrer">[PR #45 ↗]</a></div>
+    <p class="reason">Open PR is 3 days old — under the 7-day line (Rule N1).</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X08&quot;,
+  &quot;code&quot;: &quot;below_threshold&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/45&quot;,
+    &quot;title&quot;: &quot;Bump transitive deps&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:46" data-code="draft_pr">
+    <div class="rowline"><span class="xchip">X13 draft_pr</span><span class="title">Draft: new dashboard</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/46" target="_blank" rel="noopener noreferrer">[PR #46 ↗]</a></div>
+    <p class="reason">Draft PR — still work in progress, not yet a promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X13&quot;,
+  &quot;code&quot;: &quot;draft_pr&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/46&quot;,
+    &quot;title&quot;: &quot;Draft: new dashboard&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/krampus:pr:48" data-code="closed_by_author">
+    <div class="rowline"><span class="xchip">X03 closed_by_author</span><span class="title">Abandoned experiment</span><span class="repo">mg-mg-mg/krampus</span><a href="https://github.com/mg-mg-mg/krampus/pull/48" target="_blank" rel="noopener noreferrer">[PR #48 ↗]</a></div>
+    <p class="reason">PR #48 was closed by its author on 2026-10-10 — a decision, not a broken promise.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X03&quot;,
+  &quot;code&quot;: &quot;closed_by_author&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/krampus&quot;,
+    &quot;type&quot;: &quot;pr&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/krampus/pull/48&quot;,
+    &quot;title&quot;: &quot;Abandoned experiment&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/old-archive:repo:repo" data-code="archived_repo">
+    <div class="rowline"><span class="xchip">X06 archived_repo</span><span class="title">mg-mg-mg/old-archive</span><span class="repo">mg-mg-mg/old-archive</span><a href="https://github.com/mg-mg-mg/old-archive" target="_blank" rel="noopener noreferrer">[repo ↗]</a></div>
+    <p class="reason">Repository archived on 2026-05-01 — a deliberate decision.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X06&quot;,
+  &quot;code&quot;: &quot;archived_repo&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/old-archive&quot;,
+    &quot;type&quot;: &quot;repo&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/old-archive&quot;,
+    &quot;title&quot;: &quot;mg-mg-mg/old-archive&quot;
+  }
+}</pre></details>
+  </div>
+<div class="row excluded" data-excluded="x:mg-mg-mg/secret-thing:repo:forbidden-https://github.com/mg-mg-mg/secret-thing" data-code="private_or_forbidden">
+    <div class="rowline"><span class="xchip">X07 private_or_forbidden</span><span class="title">secret-thing</span><span class="repo">mg-mg-mg/secret-thing</span><a href="https://github.com/mg-mg-mg/secret-thing" target="_blank" rel="noopener noreferrer">[repo ↗]</a></div>
+    <p class="reason">Not visible through the GitHub connector (403). Not counted.</p>
+    <details><summary>Why excluded?</summary><pre>{
+  &quot;rule_id&quot;: &quot;X07&quot;,
+  &quot;code&quot;: &quot;private_or_forbidden&quot;,
+  &quot;decided_at&quot;: &quot;2026-12-26T08:18:14.383Z&quot;,
+  &quot;source&quot;: {
+    &quot;repo&quot;: &quot;mg-mg-mg/secret-thing&quot;,
+    &quot;type&quot;: &quot;repo&quot;,
+    &quot;url&quot;: &quot;https://github.com/mg-mg-mg/secret-thing&quot;,
+    &quot;title&quot;: &quot;secret-thing&quot;
+  }
+}</pre></details>
+  </div>
+  <p class="legend">Forgiven items stay in the ledger (1 forgiven) and are listed as excluded X10 already_forgiven.</p>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel" id="p4" aria-labelledby="p4-title">
+  <h2 id="p4-title"><span class="pno">P4</span> REPEAT OFFENDER DOCKET</h2>
+  <div class="docket" data-item="n:mg-mg-mg/krampus:pr:42" data-count="3">
+    <div class="dhead"><span class="xbadge">×3</span>mg-mg-mg/krampus · "Add retry to the scheduler" · PR #42</div>
+    <div class="years"><div class="ycard rejected" data-year="2023" data-state="rejected">
+        <div class="yname">y2023 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2023</div>
+      </div>
+<div class="ycard adopted" data-year="2024" data-state="adopted">
+        <div class="yname">y2024 ✓ same_repo_keyword</div>
+        <div class="ymeta">doc 882dacd66612c4a6 · "retry the scheduler"</div>
+        <div class="ymeta">score 0.482 · call pc-013 · <a href="https://github.com/mg-mg-mg/krampus/pull/17" target="_blank" rel="noopener noreferrer">[evidence ↗]</a></div>
+      </div>
+<div class="ycard adopted" data-year="2025" data-state="adopted">
+        <div class="yname">y2025 ✓ same_repo_keyword</div>
+        <div class="ymeta">doc f922d1d7bdc7f404 · "Add retry to scheduler"</div>
+        <div class="ymeta">score 0.643 · call pc-014 · <a href="https://github.com/mg-mg-mg/krampus/pull/31" target="_blank" rel="noopener noreferrer">[evidence ↗]</a></div>
+      </div>
+<div class="ycard adopted" data-year="2026" data-state="current">
+        <div class="yname">y2026 ✓ this receipt (current year)</div>
+        <div class="ymeta">PR #42 — the promise counted here</div>
+      </div></div>
+  </div>
+<div class="docket" data-item="n:mg-mg-mg/krampus:commit:9c8d1f2" data-count="2">
+    <div class="dhead"><span class="xbadge">×2</span>mg-mg-mg/krampus · "Add scheduler skeleton" · commit 9c8d1f2</div>
+    <div class="years"><div class="ycard rejected" data-year="2023" data-state="rejected">
+        <div class="yname">y2023 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2023</div>
+      </div>
+<div class="ycard adopted" data-year="2024" data-state="adopted">
+        <div class="yname">y2024 ✓ same_repo_file</div>
+        <div class="ymeta">doc e5125c7ff3062d0d · "scheduler retry (TODO)"</div>
+        <div class="ymeta">score 0.405 · call pc-007 · <a href="https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00" target="_blank" rel="noopener noreferrer">[evidence ↗]</a></div>
+      </div>
+<div class="ycard rejected" data-year="2025" data-state="rejected">
+        <div class="yname">y2025 ✗ rejected_weak</div>
+        <div class="ymeta">best match f922d1d7bdc7f404 scored 0.40 with rule N1 ≠ N3 and title overlap 0.50 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)</div>
+      </div>
+<div class="ycard adopted" data-year="2026" data-state="current">
+        <div class="yname">y2026 ✓ this receipt (current year)</div>
+        <div class="ymeta">commit 9c8d1f2 — the promise counted here</div>
+      </div></div>
+  </div>
+<div class="docket" data-item="n:mg-mg-mg/krampus:issue:18" data-count="1">
+    <div class="dhead"><span class="xbadge">×1</span>mg-mg-mg/krampus · "Nightly audit crashes on missing ledger" · issue #18</div>
+    <div class="years"><div class="ycard rejected" data-year="2023" data-state="rejected">
+        <div class="yname">y2023 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2023</div>
+      </div>
+<div class="ycard rejected" data-year="2024" data-state="rejected">
+        <div class="yname">y2024 ✗ rejected_weak</div>
+        <div class="ymeta">best match 882dacd66612c4a6 scored 0.14 with rule N1 ≠ N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)</div>
+      </div>
+<div class="ycard rejected" data-year="2025" data-state="rejected">
+        <div class="yname">y2025 ✗ rejected_weak</div>
+        <div class="ymeta">best match 63618760556a3734 scored 0.21 with same rule N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)</div>
+      </div>
+<div class="ycard adopted" data-year="2026" data-state="current">
+        <div class="yname">y2026 ✓ this receipt (current year)</div>
+        <div class="ymeta">issue #18 — the promise counted here</div>
+      </div></div>
+  </div>
+<div class="docket" data-item="n:mg-mg-mg/tiny-tools:repo:repo" data-count="1">
+    <div class="dhead"><span class="xbadge">×1</span>mg-mg-mg/tiny-tools · "mg-mg-mg/tiny-tools" · repo</div>
+    <div class="years"><div class="ycard rejected" data-year="2023" data-state="rejected">
+        <div class="yname">y2023 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2023</div>
+      </div>
+<div class="ycard rejected" data-year="2024" data-state="rejected">
+        <div class="yname">y2024 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2024</div>
+      </div>
+<div class="ycard rejected" data-year="2025" data-state="rejected">
+        <div class="yname">y2025 ✗ no_match</div>
+        <div class="ymeta">no document for this repo in y2025</div>
+      </div>
+<div class="ycard adopted" data-year="2026" data-state="current">
+        <div class="yname">y2026 ✓ this receipt (current year)</div>
+        <div class="ymeta">repo — the promise counted here</div>
+      </div></div>
+  </div>
+  <p class="legend">Same repo + same rule + anchor = counted. No anchor = not counted. CONSIDERED, NOT COUNTED is shown for every rejected year.</p>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel scan" id="p5" aria-labelledby="p5-title">
+  <h2 id="p5-title"><span class="pno">P5</span> PINECONE EVIDENCE — every gateway call, captured</h2>
+  <p class="banner">via http://sprite.internal/v1/gateway/pinecone/&lt;connection_id&gt; · X-Pinecone-Api-Version: 2026-10 · no API key in the Sprite</p>
+  
+  <p class="banner mock">mock gateway — local fixtures, no network call</p>
+  <div class="call" data-call="pc-001" data-step="indexes.list" data-status="200">
+      <div class="cid">pc-001<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">indexes.list</span> <span class="http ok">HTTP 200</span> · 0 ms · GET</div>
+        <div class="path">/indexes</div>
+        <div class="dig">req: —</div>
+        <div class="dig">res: —</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-001-indexes-list.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-002" data-step="indexes.create" data-status="201">
+      <div class="cid">pc-002<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">indexes.create</span> <span class="http ok">HTTP 201</span> · 0 ms · POST</div>
+        <div class="path">/indexes</div>
+        <div class="dig">req: —</div>
+        <div class="dig">res: —</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-002-indexes-create.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-003" data-step="documents.upsert" data-status="202">
+      <div class="cid">pc-003<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.upsert</span> <span class="http ok">HTTP 202</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2024/documents/upsert</div>
+        <div class="dig">req: ns y2024 · 2 docs</div>
+        <div class="dig">res: upserted_count 2 · embed_total_tokens 113</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-003-documents-upsert.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-004" data-step="documents.upsert" data-status="202">
+      <div class="cid">pc-004<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.upsert</span> <span class="http ok">HTTP 202</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2025/documents/upsert</div>
+        <div class="dig">req: ns y2025 · 2 docs</div>
+        <div class="dig">res: upserted_count 2 · embed_total_tokens 101</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-004-documents-upsert.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-005" data-step="documents.upsert" data-status="202">
+      <div class="cid">pc-005<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.upsert</span> <span class="http ok">HTTP 202</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2026/documents/upsert</div>
+        <div class="dig">req: ns y2026 · 8 docs</div>
+        <div class="dig">res: upserted_count 8 · embed_total_tokens 412</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-005-documents-upsert.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-006" data-step="documents.search" data-status="200">
+      <div class="cid">pc-006<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2023/documents/search</div>
+        <div class="dig">req: ns y2023 · q &quot;N3 mg-mg-mg/krampus Add scheduler skeleton&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-006-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-007" data-step="documents.search" data-status="200">
+      <div class="cid">pc-007<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2024/documents/search</div>
+        <div class="dig">req: ns y2024 · q &quot;N3 mg-mg-mg/krampus Add scheduler skeleton&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.405 · top _id e5125c7ff3062d0d</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-007-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-008" data-step="documents.search" data-status="200">
+      <div class="cid">pc-008<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2025/documents/search</div>
+        <div class="dig">req: ns y2025 · q &quot;N3 mg-mg-mg/krampus Add scheduler skeleton&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.4 · top _id f922d1d7bdc7f404</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-008-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-009" data-step="documents.search" data-status="200">
+      <div class="cid">pc-009<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2023/documents/search</div>
+        <div class="dig">req: ns y2023 · q &quot;N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-009-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-010" data-step="documents.search" data-status="200">
+      <div class="cid">pc-010<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2024/documents/search</div>
+        <div class="dig">req: ns y2024 · q &quot;N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.141 · top _id 882dacd66612c4a6</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-010-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-011" data-step="documents.search" data-status="200">
+      <div class="cid">pc-011<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2025/documents/search</div>
+        <div class="dig">req: ns y2025 · q &quot;N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.212 · top _id 63618760556a3734</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-011-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-012" data-step="documents.search" data-status="200">
+      <div class="cid">pc-012<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2023/documents/search</div>
+        <div class="dig">req: ns y2023 · q &quot;N1 mg-mg-mg/krampus Add retry to the scheduler&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-012-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-013" data-step="documents.search" data-status="200">
+      <div class="cid">pc-013<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2024/documents/search</div>
+        <div class="dig">req: ns y2024 · q &quot;N1 mg-mg-mg/krampus Add retry to the scheduler&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.482 · top _id 882dacd66612c4a6</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-013-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-014" data-step="documents.search" data-status="200">
+      <div class="cid">pc-014<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2025/documents/search</div>
+        <div class="dig">req: ns y2025 · q &quot;N1 mg-mg-mg/krampus Add retry to the scheduler&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/krampus</div>
+        <div class="dig">res: 2 matches · top _score 0.643 · top _id f922d1d7bdc7f404</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-014-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-015" data-step="documents.search" data-status="200">
+      <div class="cid">pc-015<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2023/documents/search</div>
+        <div class="dig">req: ns y2023 · q &quot;N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/tiny-tools</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-015-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-016" data-step="documents.search" data-status="200">
+      <div class="cid">pc-016<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2024/documents/search</div>
+        <div class="dig">req: ns y2024 · q &quot;N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/tiny-tools</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-016-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-017" data-step="documents.search" data-status="200">
+      <div class="cid">pc-017<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.search</span> <span class="http ok">HTTP 200</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2025/documents/search</div>
+        <div class="dig">req: ns y2025 · q &quot;N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools&quot; · text+embed · RRF · top_k 5 · filter repo=mg-mg-mg/tiny-tools</div>
+        <div class="dig">res: 0 matches</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-017-documents-search.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-018" data-step="documents.upsert.forgive" data-status="202">
+      <div class="cid">pc-018<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.upsert.forgive</span> <span class="http ok">HTTP 202</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2026/documents/upsert</div>
+        <div class="dig">req: ns y2026 · 1 docs</div>
+        <div class="dig">res: upserted_count 1 · embed_total_tokens 54</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-018-documents-upsert-forgive.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+<div class="call" data-call="pc-019" data-step="documents.upsert.forgive" data-status="202">
+      <div class="cid">pc-019<br>2026-12-26 17:18 KST</div>
+      <div>
+        <div><span class="step">documents.upsert.forgive</span> <span class="http ok">HTTP 202</span> · 0 ms · POST</div>
+        <div class="path">/indexes/krampus/namespaces/y2026/documents/upsert</div>
+        <div class="dig">req: ns y2026 · 1 docs</div>
+        <div class="dig">res: upserted_count 1 · embed_total_tokens 54</div>
+        <div><a href="evidence/2026-12-26T08-18-14Z-pc-019-documents-upsert-forgive.json" target="_blank" rel="noopener noreferrer">raw digest ↗</a></div>
+      </div>
+    </div>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel scan" id="p6" aria-labelledby="p6-title">
+  <h2 id="p6-title"><span class="pno">P6</span> NIGHT SHIFT — automation &amp; checkpoints</h2>
+  <p class="woke">WOKE 17:18:14 KST (forgive)</p>
+  <p class="runmeta">run-20261226-1718 · LEDGER v2 · duration 0 ms · 2026-12-26 17:18 KST → 2026-12-26 17:18 KST</p>
+  <p class="legend">Checkpoint first, then audit.</p>
+  <div class="prompt">&gt; checkpoint <span class="ms">0ms</span> ✓</div>
+<div class="prompt">&gt; pinecone.upsert.forgive <span class="ms">0ms</span> ✓</div>
+<div class="prompt">&gt; render <span class="ms">0ms</span> ✓</div>
+  <p class="runmeta">NEXT RUN 2026-12-26 23:59 KST</p>
+  <div class="ckpt" data-checkpoint="cp-20261226-081814">
+      <div class="cid">cp-20261226-081814</div>
+      <div>kind pre-forgive · v1 → v2</div>
+      <div>sha256 607256612cbb… → 10c739bcfd9d…</div>
+      <div>restore: krampus undo forgive cp-20261226-081814</div>
+    </div>
+<div class="ckpt" data-checkpoint="cp-20261226-081814">
+      <div class="cid">cp-20261226-081814</div>
+      <div>kind undo-forgive · v2 → v1</div>
+      <div>sha256 10c739bcfd9d… → 607256612cbb…</div>
+      <div>restore: krampus undo forgive cp-20261226-081814</div>
+    </div>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel" id="p7" aria-labelledby="p7-title">
+  <h2 id="p7-title"><span class="pno">P7</span> FORGIVE LOG &amp; RESURRECTION PLAN</h2>
+  <p class="legend">Forgiveness is reversible — restore the checkpoint</p>
+  <div class="fgrow" data-forgive="fg-001">
+      <b>fg-001</b> · n:mg-mg-mg/krampus:pr:42 · 2026-12-26 17:18 KST · v1 → v2 · 6b7589d4cec4…8776 → ce63afe5bea8…8fc6
+      <div>checkpoint cp-20261226-081814 · call pc-018 · undo: <code>krampus undo forgive cp-20261226-081814</code></div>
+      <div class="legend">Forgiven · status &quot;forgiven&quot; upserted to y2026 · forgiven_count 1</div>
+    </div>
+<div class="fgrow" data-forgive="fg-002">
+      <b>fg-002</b> · n:mg-mg-mg/krampus:pr:42 · 2026-12-26 17:18 KST · v1 → v2 · 6b7589d4cec4…8776 → ce63afe5bea8…8fc6
+      <div>checkpoint cp-20261226-081814-2 · call pc-019 · undo: <code>krampus undo forgive cp-20261226-081814-2</code></div>
+      <div class="legend">Forgiven · status &quot;forgiven&quot; upserted to y2026 · forgiven_count 1</div>
+    </div>
+  <h3>One repo. Three 30-minute steps. Cited from last year's own receipts.</h3>
+  <div class="plan" id="resurrection" data-item="n:mg-mg-mg/krampus:pr:42">
+      <h3>Resurrection plan · mg-mg-mg/krampus · 3 × 30 min</h3>
+      <p class="legend">weight = 0.4·recency(0.00) + 0.4·neatness(0.80) + 0.2·(repeat.count/4 = 3/4) = 0.470</p>
+      <p>Flagged again: 2024 receipt 882dacd66612c4a6 (score 0.482), 2025 receipt f922d1d7bdc7f404 (score 0.643) — a REPEAT OFFENDER ×3 that has waited 54 days in mg-mg-mg/krampus.</p>
+      <div class="step"><b>1) Re-open the thread (30 min)</b><div>Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment.</div></div>
+<div class="step"><b>2) Land the smallest slice (30 min)</b><div>Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it.</div></div>
+<div class="step"><b>3) Close the loop (30 min)</b><div>Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit.</div></div>
+      <p class="legend">Cites: 882dacd66612c4a6 · f922d1d7bdc7f404</p>
+      <details open><summary>Issue draft — draft only (not created)</summary><pre>Resurrect: Add retry to the scheduler
+
+Rule N1: state=open AND age_days&gt;=7
+Evidence: https://github.com/mg-mg-mg/krampus/pull/42
+Waited 54 days in mg-mg-mg/krampus.
+
+Repeat history:
+- 2024: https://github.com/mg-mg-mg/krampus/pull/17 (doc 882dacd66612c4a6, score 0.482, anchor same_repo_keyword)
+- 2025: https://github.com/mg-mg-mg/krampus/pull/31 (doc f922d1d7bdc7f404, score 0.643, anchor same_repo_keyword)
+
+Plan (3 × 30 min):
+1. Re-open the thread — Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment.
+2. Land the smallest slice — Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it.
+3. Close the loop — Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit.
+
+Draft only — Krampus does not open issues for you.</pre></details>
+      <p class="legend">Draft only — Krampus does not open issues for you</p>
+    </div>
+</section>
+<div class="tinsel" aria-hidden="true"></div>
+<section class="panel" id="p8" aria-labelledby="p8-title">
+  <h2 id="p8-title"><span class="pno">P8</span> REPRODUCE</h2>
+  <p class="legend">Every number on this page comes from ledger.json — nothing is typed by hand.</p>
+  <pre class="cmd"># rebuild the ledger with reasons and the self-grade
+$ krampus audit --explain --verify --ledger /home/sprite/krampus/ledger.json
+
+# recompute the 8 self-checks from the saved ledger and evidence
+$ krampus verify --ledger /home/sprite/krampus/ledger.json --evidence /home/sprite/krampus/evidence/
+
+# call the same Pinecone search directly through the Sprites gateway
+$ curl -sS -X POST &quot;$GW_PINECONE/indexes/krampus/namespaces/y2025/documents/search&quot; \
+  -H &#39;Content-Type: application/json&#39; -H &#39;X-Pinecone-Api-Version: 2026-10&#39; \
+  -d &#39;{&quot;score_by&quot;:[{&quot;type&quot;:&quot;text&quot;,&quot;fields&quot;:[&quot;body&quot;],&quot;query&quot;:&quot;N3 mg-mg-mg/krampus Add scheduler skeleton&quot;},{&quot;type&quot;:&quot;embed&quot;,&quot;fields&quot;:[&quot;body&quot;],&quot;query&quot;:&quot;N3 mg-mg-mg/krampus Add scheduler skeleton&quot;}],&quot;fusion&quot;:{&quot;type&quot;:&quot;rrf&quot;,&quot;include_scores&quot;:true},&quot;top_k&quot;:5,&quot;filter&quot;:{&quot;repo&quot;:{&quot;$eq&quot;:&quot;mg-mg-mg/krampus&quot;}},&quot;include_fields&quot;:[&quot;title&quot;,&quot;repo&quot;,&quot;year&quot;,&quot;rule_id&quot;,&quot;evidence_url&quot;,&quot;anchor_path&quot;]}&#39;
+
+# forgive and undo
+$ krampus forgive &lt;item_id&gt;
+$ krampus undo forgive &lt;checkpoint_id&gt;</pre>
+  <div class="p8links">
+    <a href="https://github.com/mg-mg-mg/krampus" target="_blank" rel="noopener noreferrer">github.com/mg-mg-mg/krampus ↗</a>
+    <span>Built during Hack-mas 2026 · mg_nomad / Independent</span>
+  </div>
+</section>
+<footer class="foot">Krampus is a personal agent running on a Fly.io Sprite. Public GitHub data only. No API keys in the Sprite.</footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+{
+  "call_id": "pc-018",
+  "at": "2026-12-26T08:18:14Z",
+  "step": "documents.upsert.forgive",
+  "method": "POST",
+  "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {
+    "namespace": "y2026",
+    "documents": 1
+  },
+  "http_status": 202,
+  "latency_ms": 0,
+  "response_digest": {
+    "upserted_count": 1,
+    "embed_total_tokens": 54
+  },
+  "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-018-documents-upsert-forgive.json",
+  "redacted": true,
+  "response_preview": "{\"upserted_count\":1,\"usage\":{\"embed_total_tokens\":54}}"
+}

@@ -1,0 +1,469 @@
+{
+  "fetched_at": "2026-12-26T08:15:00Z",
+  "user": { "login": "mg-mg-mg" },
+  "repos": [
+    {
+      "repo": "mg-mg-mg/krampus",
+      "url": "https://github.com/mg-mg-mg/krampus",
+      "fork": false,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2024-03-01T10:00:00Z",
+      "pushed_at": "2026-12-26T07:50:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/tiny-tools",
+      "url": "https://github.com/mg-mg-mg/tiny-tools",
+      "fork": false,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2025-05-01T10:00:00Z",
+      "pushed_at": "2026-09-13T08:00:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/santa-cli",
+      "url": "https://github.com/mg-mg-mg/santa-cli",
+      "fork": false,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2026-11-20T09:00:00Z",
+      "pushed_at": "2026-12-24T09:00:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "url": "https://github.com/mg-mg-mg/ml-notes",
+      "fork": false,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2025-02-02T09:00:00Z",
+      "pushed_at": "2026-12-20T09:00:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/forked-lib",
+      "url": "https://github.com/mg-mg-mg/forked-lib",
+      "fork": true,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2025-01-01T09:00:00Z",
+      "pushed_at": "2026-12-01T09:00:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/old-archive",
+      "url": "https://github.com/mg-mg-mg/old-archive",
+      "fork": false,
+      "archived": true,
+      "archived_at": "2026-05-01T09:00:00Z",
+      "created_at": "2024-06-01T09:00:00Z",
+      "pushed_at": "2026-04-28T09:00:00Z"
+    },
+    {
+      "repo": "mg-mg-mg/scratch",
+      "url": "https://github.com/mg-mg-mg/scratch",
+      "fork": false,
+      "archived": false,
+      "archived_at": null,
+      "created_at": "2025-06-01T09:00:00Z",
+      "pushed_at": "2026-12-15T09:00:00Z"
+    }
+  ],
+  "pulls": [
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 42,
+      "title": "Add retry to the scheduler",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/42",
+      "state": "open",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2026-11-02T08:00:00Z",
+      "updated_at": "2026-11-21T03:00:00Z",
+      "closed_at": null,
+      "merged_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 41,
+      "title": "Rewrite the CLI",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/41",
+      "state": "closed",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2026-02-20T09:00:00Z",
+      "updated_at": "2026-03-02T12:00:00Z",
+      "closed_at": "2026-03-02T12:00:00Z",
+      "merged_at": null,
+      "closed_reason": "not_planned",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 45,
+      "title": "Bump transitive deps",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/45",
+      "state": "open",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2026-12-23T08:00:00Z",
+      "updated_at": "2026-12-23T08:00:00Z",
+      "closed_at": null,
+      "merged_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 46,
+      "title": "Draft: new dashboard",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/46",
+      "state": "open",
+      "draft": true,
+      "author": "mg-mg-mg",
+      "created_at": "2026-12-01T08:00:00Z",
+      "updated_at": "2026-12-02T08:00:00Z",
+      "closed_at": null,
+      "merged_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 30,
+      "title": "Cache ledger hashes",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/30",
+      "state": "merged",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2026-05-01T08:00:00Z",
+      "updated_at": "2026-05-03T10:00:00Z",
+      "closed_at": "2026-05-03T10:00:00Z",
+      "merged_at": "2026-05-03T10:00:00Z",
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 40,
+      "title": "Bump lodash from 4.17.20 to 4.17.21",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/40",
+      "state": "open",
+      "draft": false,
+      "author": "dependabot[bot]",
+      "created_at": "2026-12-10T08:00:00Z",
+      "updated_at": "2026-12-10T08:00:00Z",
+      "closed_at": null,
+      "merged_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 48,
+      "title": "Abandoned experiment",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/48",
+      "state": "closed",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2026-09-01T09:00:00Z",
+      "updated_at": "2026-10-10T09:00:00Z",
+      "closed_at": "2026-10-10T09:00:00Z",
+      "merged_at": null,
+      "closed_reason": "by_author",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 31,
+      "title": "Add retry to scheduler",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/31",
+      "state": "closed",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2025-11-20T09:00:00Z",
+      "updated_at": "2026-02-10T09:00:00Z",
+      "closed_at": "2026-02-10T09:00:00Z",
+      "merged_at": null,
+      "closed_reason": "not_planned",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 17,
+      "title": "retry the scheduler",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/17",
+      "state": "closed",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2024-11-10T09:00:00Z",
+      "updated_at": "2025-01-05T09:00:00Z",
+      "closed_at": "2025-01-05T09:00:00Z",
+      "merged_at": null,
+      "closed_reason": "not_planned",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 12,
+      "title": "Fix flaky test",
+      "url": "https://github.com/mg-mg-mg/krampus/pull/12",
+      "state": "closed",
+      "draft": false,
+      "author": "mg-mg-mg",
+      "created_at": "2025-12-28T09:00:00Z",
+      "updated_at": "2026-01-05T09:00:00Z",
+      "closed_at": "2026-01-05T09:00:00Z",
+      "merged_at": null,
+      "closed_reason": "not_planned",
+      "duplicate_of": null
+    }
+  ],
+  "issues": [
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 18,
+      "title": "Nightly audit crashes on missing ledger",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/18",
+      "state": "open",
+      "author": "mg-mg-mg",
+      "created_at": "2026-11-01T08:00:00Z",
+      "updated_at": "2026-11-15T08:00:00Z",
+      "closed_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 9,
+      "title": "Docs typo",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/9",
+      "state": "closed",
+      "author": "mg-mg-mg",
+      "created_at": "2026-02-01T08:00:00Z",
+      "updated_at": "2026-02-03T08:00:00Z",
+      "closed_at": "2026-02-03T08:00:00Z",
+      "closed_reason": "duplicate",
+      "duplicate_of": 4
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 12,
+      "title": "Idea: Slack digest",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/12",
+      "state": "closed",
+      "author": "mg-mg-mg",
+      "created_at": "2026-03-01T08:00:00Z",
+      "updated_at": "2026-03-01T10:00:00Z",
+      "closed_at": "2026-03-01T10:00:00Z",
+      "closed_reason": "by_author",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 7,
+      "title": "Pin bun version in CI",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/7",
+      "state": "closed",
+      "author": "mg-mg-mg",
+      "created_at": "2026-03-10T08:00:00Z",
+      "updated_at": "2026-04-15T09:00:00Z",
+      "closed_at": "2026-04-15T09:00:00Z",
+      "closed_reason": "completed",
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 20,
+      "title": "Add dark mode",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/20",
+      "state": "open",
+      "author": "mg-mg-mg",
+      "created_at": "2026-12-20T08:00:00Z",
+      "updated_at": "2026-12-22T08:00:00Z",
+      "closed_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 21,
+      "title": "Old backlog item",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/21",
+      "state": "open",
+      "author": "mg-mg-mg",
+      "created_at": "2025-10-01T08:00:00Z",
+      "updated_at": "2025-10-15T08:00:00Z",
+      "closed_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "number": 22,
+      "title": "Bump actions/checkout to v5",
+      "url": "https://github.com/mg-mg-mg/krampus/issues/22",
+      "state": "open",
+      "author": "dependabot[bot]",
+      "created_at": "2026-12-15T08:00:00Z",
+      "updated_at": "2026-12-15T08:00:00Z",
+      "closed_at": null,
+      "closed_reason": null,
+      "duplicate_of": null
+    }
+  ],
+  "commits": [
+    {
+      "repo": "mg-mg-mg/krampus",
+      "sha": "9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a",
+      "url": "https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a",
+      "message": "Add scheduler skeleton\n\nTODO: retry the scheduler loop",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-10-24T08:00:00Z",
+      "todo": { "keyword": "TODO", "path": "src/sched.ts", "line": 118 }
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "sha": "77aa10b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+      "url": "https://github.com/mg-mg-mg/krampus/commit/77aa10b9c8d7e6f5a4b3c2d1e0f9a8b7c6d5e4f3",
+      "message": "chore: bump deps TODO cleanup",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-11-05T10:00:00Z",
+      "todo": { "keyword": "TODO", "path": "node_modules/left-pad/index.js", "line": 3 }
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "sha": "88bb20c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f607",
+      "url": "https://github.com/mg-mg-mg/krampus/commit/88bb20c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f607",
+      "message": "TODO: fix later",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-11-12T10:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "sha": "b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "url": "https://github.com/mg-mg-mg/krampus/commit/b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0",
+      "message": "Initial ledger writer",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-09-01T10:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/krampus",
+      "sha": "aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00",
+      "url": "https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00",
+      "message": "scheduler retry (TODO)",
+      "author": "mg-mg-mg",
+      "committed_at": "2024-11-05T10:00:00Z",
+      "todo": { "keyword": "TODO", "path": "src/sched.ts", "line": 90 }
+    },
+    {
+      "repo": "mg-mg-mg/tiny-tools",
+      "sha": "dd11ee22ff33aa44bb55cc66dd77ee88ff99aa00",
+      "url": "https://github.com/mg-mg-mg/tiny-tools/commit/dd11ee22ff33aa44bb55cc66dd77ee88ff99aa00",
+      "message": "last tweak",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-09-13T12:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/santa-cli",
+      "sha": "c0ffee0100000000000000000000000000000001",
+      "url": "https://github.com/mg-mg-mg/santa-cli/commit/c0ffee0100000000000000000000000000000001",
+      "message": "scaffold santa-cli",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-11-21T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/santa-cli",
+      "sha": "c0ffee0200000000000000000000000000000002",
+      "url": "https://github.com/mg-mg-mg/santa-cli/commit/c0ffee0200000000000000000000000000000002",
+      "message": "add wishlist parser",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-12-24T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1000000000000000000000000000000010",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1000000000000000000000000000000010",
+      "message": "notes: gradient clipping",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-01-15T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1100000000000000000000000000000011",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1100000000000000000000000000000011",
+      "message": "notes: learning rate schedules",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-03-02T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1200000000000000000000000000000012",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1200000000000000000000000000000012",
+      "message": "notes: batch norm",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-05-20T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1300000000000000000000000000000013",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1300000000000000000000000000000013",
+      "message": "notes: attention masks",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-07-11T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1400000000000000000000000000000014",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1400000000000000000000000000000014",
+      "message": "notes: eval harness",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-09-30T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/ml-notes",
+      "sha": "c0ffee1500000000000000000000000000000015",
+      "url": "https://github.com/mg-mg-mg/ml-notes/commit/c0ffee1500000000000000000000000000000015",
+      "message": "notes: tokenizer pitfalls",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-12-01T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/scratch",
+      "sha": "c0ffee2000000000000000000000000000000020",
+      "url": "https://github.com/mg-mg-mg/scratch/commit/c0ffee2000000000000000000000000000000020",
+      "message": "scratch one",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-12-01T09:00:00Z",
+      "todo": null
+    },
+    {
+      "repo": "mg-mg-mg/scratch",
+      "sha": "c0ffee2100000000000000000000000000000021",
+      "url": "https://github.com/mg-mg-mg/scratch/commit/c0ffee2100000000000000000000000000000021",
+      "message": "scratch two",
+      "author": "mg-mg-mg",
+      "committed_at": "2026-12-15T09:00:00Z",
+      "todo": null
+    }
+  ],
+  "forbidden": [
+    {
+      "repo": "mg-mg-mg/secret-thing",
+      "type": "repo",
+      "url": "https://github.com/mg-mg-mg/secret-thing",
+      "title": "secret-thing",
+      "status": 403
+    }
+  ]
+}

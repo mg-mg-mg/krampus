@@ -1,0 +1,33 @@
+{
+  "call_id": "pc-012",
+  "at": "2026-12-26T08:18:14Z",
+  "step": "documents.search",
+  "method": "POST",
+  "path": "/indexes/krampus/namespaces/y2023/documents/search",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {
+    "namespace": "y2023",
+    "query": "N1 mg-mg-mg/krampus Add retry to the scheduler",
+    "score_by": [
+      "text",
+      "embed"
+    ],
+    "fusion": "rrf",
+    "top_k": 5,
+    "filter": {
+      "repo": {
+        "$eq": "mg-mg-mg/krampus"
+      }
+    }
+  },
+  "http_status": 200,
+  "latency_ms": 0,
+  "response_digest": {
+    "match_count": 0,
+    "top": []
+  },
+  "evidence_file": "evidence/2026-12-26T08-18-14Z-pc-012-documents-search.json",
+  "redacted": true,
+  "response_preview": "{\"matches\":[],\"usage\":{\"read_units\":1}}"
+}

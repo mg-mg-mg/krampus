@@ -1,0 +1,192 @@
+{
+  "indexes": {
+    "krampus": {
+      "name": "krampus",
+      "namespaces": {
+        "y2024": {
+          "documents": {
+            "e5125c7ff3062d0d": {
+              "_id": "e5125c7ff3062d0d",
+              "title": "scheduler retry (TODO)",
+              "body": "N3 mg-mg-mg/krampus scheduler retry (TODO) — Commit aa11bb2 carries a TODO in src/sched.ts:90 — still open after 56 days (Rule N3). (evidence: https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2024,
+              "kind": "naughty",
+              "rule_id": "N3",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00",
+              "hash": "e5125c7ff3062d0d",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": "src/sched.ts"
+            },
+            "882dacd66612c4a6": {
+              "_id": "882dacd66612c4a6",
+              "title": "retry the scheduler",
+              "body": "N1 mg-mg-mg/krampus retry the scheduler — Open PR #17 has waited 51 days for review — 44 days past the 7-day line (Rule N1). (evidence: https://github.com/mg-mg-mg/krampus/pull/17)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2024,
+              "kind": "naughty",
+              "rule_id": "N1",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/17",
+              "hash": "882dacd66612c4a6",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            }
+          },
+          "vectors": {}
+        },
+        "y2025": {
+          "documents": {
+            "63618760556a3734": {
+              "_id": "63618760556a3734",
+              "title": "Old backlog item",
+              "body": "N2 mg-mg-mg/krampus Old backlog item — Issue #21 has had no activity for 77 days — 47 days past the 30-day line (Rule N2). (evidence: https://github.com/mg-mg-mg/krampus/issues/21)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2025,
+              "kind": "naughty",
+              "rule_id": "N2",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/issues/21",
+              "hash": "63618760556a3734",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "f922d1d7bdc7f404": {
+              "_id": "f922d1d7bdc7f404",
+              "title": "Add retry to scheduler",
+              "body": "N1 mg-mg-mg/krampus Add retry to scheduler — Open PR #31 has waited 41 days for review — 34 days past the 7-day line (Rule N1). (evidence: https://github.com/mg-mg-mg/krampus/pull/31)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2025,
+              "kind": "naughty",
+              "rule_id": "N1",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/31",
+              "hash": "f922d1d7bdc7f404",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            }
+          },
+          "vectors": {}
+        },
+        "y2026": {
+          "documents": {
+            "546fcd244261a55d": {
+              "_id": "546fcd244261a55d",
+              "title": "Add scheduler skeleton",
+              "body": "N3 mg-mg-mg/krampus Add scheduler skeleton — Commit 9c8d1f2 carries a TODO in src/sched.ts:118 — still open after 63 days (Rule N3). (evidence: https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2026,
+              "kind": "naughty",
+              "rule_id": "N3",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/commit/9c8d1f2a4b5c6d7e8f90a1b2c3d4e5f60718293a",
+              "hash": "546fcd244261a55d",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": "src/sched.ts"
+            },
+            "7bdc6cc45f1c8edd": {
+              "_id": "7bdc6cc45f1c8edd",
+              "title": "Nightly audit crashes on missing ledger",
+              "body": "N2 mg-mg-mg/krampus Nightly audit crashes on missing ledger — Issue #18 has had no activity for 41 days — 11 days past the 30-day line (Rule N2). (evidence: https://github.com/mg-mg-mg/krampus/issues/18)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2026,
+              "kind": "naughty",
+              "rule_id": "N2",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/issues/18",
+              "hash": "7bdc6cc45f1c8edd",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "d5632c2e7dd0b01a": {
+              "_id": "d5632c2e7dd0b01a",
+              "title": "Add retry to the scheduler",
+              "body": "N1 mg-mg-mg/krampus Add retry to the scheduler — Open PR #42 has waited 54 days for review — 47 days past the 7-day line (Rule N1). (evidence: https://github.com/mg-mg-mg/krampus/pull/42)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2026,
+              "kind": "naughty",
+              "rule_id": "N1",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/42",
+              "hash": "d5632c2e7dd0b01a",
+              "status": "forgiven",
+              "forgiven_count": 1,
+              "anchor_path": null
+            },
+            "5285d93c83872743": {
+              "_id": "5285d93c83872743",
+              "title": "mg-mg-mg/tiny-tools",
+              "body": "N4 mg-mg-mg/tiny-tools mg-mg-mg/tiny-tools — mg-mg-mg/tiny-tools has not been pushed to in 104 days — 14 days past the 90-day line (Rule N4). (evidence: https://github.com/mg-mg-mg/tiny-tools)",
+              "repo": "mg-mg-mg/tiny-tools",
+              "year": 2026,
+              "kind": "naughty",
+              "rule_id": "N4",
+              "evidence_url": "https://github.com/mg-mg-mg/tiny-tools",
+              "hash": "5285d93c83872743",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "49d4defeac7e9262": {
+              "_id": "49d4defeac7e9262",
+              "title": "Pin bun version in CI",
+              "body": "P2 mg-mg-mg/krampus Pin bun version in CI — Issue #7 was closed on 2026-04-15 — a kept promise (Rule P2). (evidence: https://github.com/mg-mg-mg/krampus/issues/7)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2026,
+              "kind": "nice",
+              "rule_id": "P2",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/issues/7",
+              "hash": "49d4defeac7e9262",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "8be3edc06a4b745d": {
+              "_id": "8be3edc06a4b745d",
+              "title": "Cache ledger hashes",
+              "body": "P1 mg-mg-mg/krampus Cache ledger hashes — PR #30 was merged on 2026-05-03 — a kept promise (Rule P1). (evidence: https://github.com/mg-mg-mg/krampus/pull/30)",
+              "repo": "mg-mg-mg/krampus",
+              "year": 2026,
+              "kind": "nice",
+              "rule_id": "P1",
+              "evidence_url": "https://github.com/mg-mg-mg/krampus/pull/30",
+              "hash": "8be3edc06a4b745d",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "29bbd273b6d3b22d": {
+              "_id": "29bbd273b6d3b22d",
+              "title": "mg-mg-mg/ml-notes",
+              "body": "P4 mg-mg-mg/ml-notes mg-mg-mg/ml-notes — mg-mg-mg/ml-notes received 6 commits in 2026 — a kept promise (Rule P4). (evidence: https://github.com/mg-mg-mg/ml-notes)",
+              "repo": "mg-mg-mg/ml-notes",
+              "year": 2026,
+              "kind": "nice",
+              "rule_id": "P4",
+              "evidence_url": "https://github.com/mg-mg-mg/ml-notes",
+              "hash": "29bbd273b6d3b22d",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            },
+            "8308c597e63cf745": {
+              "_id": "8308c597e63cf745",
+              "title": "mg-mg-mg/santa-cli",
+              "body": "P3 mg-mg-mg/santa-cli mg-mg-mg/santa-cli — mg-mg-mg/santa-cli was created on 2026-11-20 — a new promise (Rule P3). (evidence: https://github.com/mg-mg-mg/santa-cli)",
+              "repo": "mg-mg-mg/santa-cli",
+              "year": 2026,
+              "kind": "nice",
+              "rule_id": "P3",
+              "evidence_url": "https://github.com/mg-mg-mg/santa-cli",
+              "hash": "8308c597e63cf745",
+              "status": "open",
+              "forgiven_count": 0,
+              "anchor_path": null
+            }
+          },
+          "vectors": {}
+        }
+      }
+    }
+  }
+}
