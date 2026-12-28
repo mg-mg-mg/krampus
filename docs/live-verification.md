@@ -2,7 +2,7 @@
 
 ## 1. Why this page exists
 
-**0 live runs** as of the evening of 2026-12-26 KST, pending §2. A fixture audit
+**Live run completed 2026-12-28 17:00–17:14 KST** on Fly.io Sprite `krampus-1` (org `mg-444`, Free plan, no card) with the GitHub OAuth connector and the Pinecone BYOK connector — evidence in §5 and in `work/workspace/state/evidence/fly-20261228/`. A fixture audit
 (`MOCK=1`, `run.sprite = "mock-local"`, MOCK banner) never counts as live evidence.
 Before submission, run Krampus on Fly.io Sprites 2 with both GitHub OAuth and Pinecone BYOK.
 
@@ -115,25 +115,26 @@ Pinecone call log. Record sanitized GitHub request results from gateway diagnost
 
 | Item | Command/path | Timestamp (KST) | Result | Where stored |
 |---|---|---|---|---|
-| Connector discovery | Both `sprite-env connectors find` commands in §3 | | | |
-| Pinecone list | `GET /indexes` · `evidence/calls.jsonl` | | | |
-| Pinecone create | `POST /indexes` · `evidence/calls.jsonl` | | | |
-| Upsert | `documents.upsert` or `vectors.upsert` · `evidence/calls.jsonl` | | | |
-| Hybrid search or vector query | `documents.search` or `vectors.query` · `evidence/calls.jsonl` | | | |
-| GitHub identity and repositories | `GET /user` and `GET /user/repos` | | | |
-| Live Control Room URL and four screenshots | Per-service URL and §3 sizes | | | |
-| Audit and grade | `ledger.json` · `run.sprite = "krampus-1"`, `run.adapters`, verify output | | | |
-| Undo | P7 and checkpoint ID | | | |
-| Automation | Schedule and P6 NEXT RUN | | | |
-| First commit | `git log --format=%cI \| tail -1` | | | |
+| Connector discovery | `sprite-env connectors find github` · `find pinecone` | 2026-12-28 16:59 | both `match: connected`; gateway `http://sprite.internal/v1/gateway/{github,pinecone}/<connection_id>`; policy name prefix `krampus-` | `state/evidence/fly-20261228/connectors.txt` |
+| Pinecone list | `GET /indexes` · `pc-001` (then `pc-170`, `pc-336`, `pc-502`, `pc-674`) | 2026-12-28 17:00–17:14 | HTTP 200; after creation `indexes: ["krampus"]` | `ledger-summary.json` (`call_stats`) · `raw/pc-674.json` |
+| Pinecone create | `POST /indexes` — document index `krampus`, managed aws us-east-1, `body` embed `llama-text-embed-v2` + full_text_search, `title` full_text_search | 2026-12-28 16:56 (direct API, 201 → Ready); the first live audit found the index already present and skipped creation | `documents.upsert` 202 per batch: `y2023` 8, `y2024` 9, `y2025` 75, `y2026` 96 + 16 documents | `raw/pc-678.json` · `audit-live-third-run-after-parser-fix-8of8.txt` |
+| Upsert | `documents.upsert` · `pc-675`–`pc-679` (latest run) | 2026-12-28 17:14 | HTTP 202 · `upserted_count` 8/9/75/96/16 · `usage.embed_total_tokens` reported | `raw/pc-675.json` · `raw/pc-678.json` · `calls.jsonl` |
+| Hybrid search or vector query | `documents.search` (text + embed, fusion rrf include_scores, filter repo, top_k 5) · `pc-680`–`pc-841`; badge calls `pc-683`–`pc-685` (`mg-mg-mg/sample-quiet-repo`, y2023/y2024/y2025) | 2026-12-28 17:14 | HTTP 200 · one match per namespace, `_score` 0.032786883, anchor `same_repo_keyword`; `usage.read_units` 1 · `egress_bytes` 209 · `embed_total_tokens` 23 | `raw/pc-683.json`–`pc-685.json` · `ledger-summary.json` (`repeat_items`) |
+| GitHub identity and repositories | `GET /user` · `GET /user/repos?type=owner&sort=pushed` + pulls/issues/commits per repo via gateway | 2026-12-28 17:00–17:14 | 242 requests per run, 0 retries, 0 failures, `oauth-connector`, identity `mg-mg-mg`, rate limit remaining 4,640 | `ledger-summary.json` (`run.adapters`) · `verify.txt` |
+| Live Control Room URL and four screenshots | `https://http--krampus-1--default--mg-444.sprites.app/` — **public** (`PUT /v1/sprites/krampus-1` `url_settings.auth = public`, 2026-12-28 17:30 KST; service `http` exposure `public`, grant `sprite_public_internet`) · anonymous `curl` → HTTP 200, `https://krampus-1-capeo.sprites.app/` → HTTP 200, same 1,029,646 bytes (sha256 `beded22f…8d981`), 0 hits for `redacted`, emails, `pcsk_`, `Bearer`, connection IDs, phone | 2026-12-28 17:14 (screenshots) · 17:30 (public check) | 1440×900 · 1280×800 · 390×844 · 360×800 → HTTP 200, no horizontal scroll, `SELF-GRADE 8/8 PASS`, `REPEAT OFFENDER ×4`, adapter strip OK, P7 forgive flow visible, no MOCK banner | `state/evidence/fly-20261228/screenshots/` · repo `docs/screenshots/` |
+| Audit and grade | `./krampus audit --trigger automation --explain --verify --ledger /home/sprite/krampus/ledger.json` (manual run 17:00; automation runs 17:11 and 17:13) | 2026-12-28 17:00–17:14 | `run.sprite = "krampus-1"`, `run.trigger = "automation"`, github ok oauth-connector 242 req · pinecone ok documents 168 req, 54 naughty · 58 nice · 125 excluded · 9 repeat offenders, badge `REPEAT OFFENDER ×4` (`n:mg-mg-mg/sample-quiet-repo:repo:repo`), `SELF-GRADE 8/8 PASS`, `./krampus verify` exit 0 (SV1 112/112 · SV2 0/54 · SV3 reproducible · SV4 125/125 · SV5 9/9 · SV6 all 2xx · SV7 0 · SV8 0/432) | `ledger-summary.json` · `verify.txt` · `audit-live-third-run-after-parser-fix-8of8.txt` |
+| Undo | `krampus forgive n:mg-mg-mg/sample-repo:commit:3922971` → `krampus undo forgive cp-20261228-081258` | 2026-12-28 17:12–17:13 | forgive: v1→v2, hash `0e6ce30f180d…`→`d04af396559f…`, checkpoint `cp-20261228-081258`, call `pc-673` (status "forgiven" upserted to y2026, forgiven_count 1); undo: `✓ restored · ledger v1 · hash sha256:0e6ce30f180d… (identical)`, item back to `open`; history kept (`forgiveness_log` 1, checkpoints pre-forgive + undo-forgive). By design undo does not reverse the Pinecone upsert; the 17:13 automation run re-upserted the open document | `forgive.txt` · `undo.txt` · `ledger-summary.json` |
+| Automation | `PUT /v1/sprites/krampus-1/automations/krampus-nightly` → cron `59 23 * * *` Asia/Seoul, exec `/bin/sh -lc 'cd /home/sprite/krampus && ./krampus audit --trigger automation --explain --verify --ledger /home/sprite/krampus/ledger.json'`, `after: sleep_if_woken`, timeout 600 | 2026-12-28 17:11 | created 17:11 · manual trigger `run-20261228-1711` exit 0 (68.8 s, finished 17:12:40) · second run 17:13 · `next_run_at` 2026-12-28T14:59:00Z = 23:59 KST · next runs listed through 2027-01-01 | `automation.json` · `sprite.txt` |
+| First commit | `git log --format=%cI \| tail -1` | — | `41f447b` `2026-12-26T17:18:46+09:00` (≥ 12-26 17:00 KST); Sprite checkout at `96a0c58` | `git log` |
 
 ## 6. Exit criteria (과락 ② satisfied)
 
-- [ ] Fill every row from a real Sprite run. Confirm `krampus-1`, never `mock-local`, and no MOCK banner.
-- [ ] Confirm real request counts for GitHub (`oauth-connector`) and Pinecone (`documents` or `vector-fallback`) in `run.adapters`.
-- [ ] Locate ≥1 `documents.upsert` and ≥1 `documents.search` (or `vectors.upsert` and `vectors.query`) with HTTP 2xx, valid responses and evidence files on disk.
-- [ ] P2 shows `SELF-GRADE 8/8 PASS`. Document any failure, fix it and rerun. Retained non-2xx calls fail SV6 even when fallback succeeds.
-- [ ] Capture all four screenshots and register the automation.
+- [x] Fill every row from a real Sprite run. Confirm `krampus-1`, never `mock-local`, and no MOCK banner.
+- [x] Confirm real request counts for GitHub (`oauth-connector`) and Pinecone (`documents` or `vector-fallback`) in `run.adapters`.
+- [x] Locate ≥1 `documents.upsert` and ≥1 `documents.search` (or `vectors.upsert` and `vectors.query`) with HTTP 2xx, valid responses and evidence files on disk.
+- [x] P2 shows `SELF-GRADE 8/8 PASS`. Document any failure, fix it and rerun. Retained non-2xx calls fail SV6 even when fallback succeeds.
+  - First live run: 7/8 — SV5 failed with 0 repeat offenders (nothing to back; fresh namespaces). Rerun: same, because the live `2026-10` search response returns requested fields at the top level of each match and the parser only read nested `fields`/`metadata`, so every match was `rejected_other_repo`. Fixed in `parseSearchMatches` (+ regression test); third run: 8/8 PASS, SV5 9/9.
+- [x] Capture all four screenshots and register the automation.
 
 **Unit tests, MOCK=1 runs and the local `scripts/e2e-mock.sh` do not satisfy this criterion.**
 

@@ -29,15 +29,31 @@ and a self-grade (`SV1`–`SV8`) computed from measured values only.
 
 ## Status — what is verified, and what is not yet
 
-| Item | State on 2026-12-26 |
+| Item | State on 2026-12-28 |
 |---|---|
-| Full pipeline on local fixtures (`MOCK=1`): audit → ledger → Pinecone documents/vectors → Repeat Offender → self-grade → Control Room → forgive → undo | ✅ runs, `bun test`: **100 pass**, typecheck + lint clean |
+| Full pipeline on local fixtures (`MOCK=1`): audit → ledger → Pinecone documents/vectors → Repeat Offender → self-grade → Control Room → forgive → undo | ✅ runs, `bun test`: **101 pass**, typecheck + lint clean |
 | E2E mock · [`scripts/e2e-mock.sh`](scripts/e2e-mock.sh) | ✅ PASS · audit → verify → forgive → undo → forgive, same v2 receipt hash |
 | Adapter resilience and status | ✅ Tested locally · retries, partial snapshots, vector fallback, `run.adapters` strip and P5 evidence |
 | Docs | [Live verification](docs/live-verification.md) · [90-second demo](docs/demo-90s-script.md) · [Submission draft](docs/submission-draft.md) |
 | Example output committed | ✅ [`examples/mock-run/`](examples/mock-run) — `ledger.json`, `public/index.html`, `evidence/`, `logs/otel.jsonl` |
-| Live Sprite run (`krampus-1`), Sprites connectors, real Pinecone index | ⏳ **not yet** — runs once the Fly.io + Pinecone + GitHub connectors are registered (see [Connectors](#connectors)) |
-| `verify-connectors.sh` live evidence (sprites gateway, `/indexes`, documents upsert/search) | ⏳ pending the live run |
+| **Live Sprite run (`krampus-1`) · Sprites connectors · real Pinecone index** | ✅ **2026-12-28** — `krampus audit` inside Sprite `krampus-1` (no MOCK banner, `run.sprite = "krampus-1"`): **54 naughty · 58 nice · 125 excluded · 9 repeat offenders**, badge **`REPEAT OFFENDER ×4`** (`mg-mg-mg/sample-quiet-repo`), adapters `github: ok · oauth-connector · 242 requests · 0 failures` / `pinecone: ok · documents · 168 requests · 0 failures` (per run), **`SELF-GRADE 8/8 PASS`** (SV1 112/112 links, SV2 0/54 false positives, SV5 9/9, SV6 504/504 at the first 8/8 run) |
+| Live forgive → undo | ✅ 2026-12-28 — `krampus forgive n:mg-mg-mg/sample-repo:commit:3922971` → ledger v1→v2, hash `sha256:0e6ce30f180d…` → `sha256:d04af396559f…`, checkpoint `cp-20261228-081258`, call `pc-673`; `krampus undo forgive cp-20261228-081258` → v1, hash identical (`✓ restored … (identical)`) |
+| Nightly Sprites automation | ✅ `krampus-nightly` · cron `59 23 * * *` Asia/Seoul · exec `after: sleep_if_woken` · timeout 600 s · first manual trigger `run-20261228-1711` (exit 0, 68.8 s) · next run `2026-12-28T14:59:00Z` = 23:59 KST |
+| Live Control Room (per-service URL) | ✅ `https://http--krampus-1--default--mg-444.sprites.app` — **public since 2026-12-28 17:30 KST** (`url_settings.auth = public`), anonymous `curl` → HTTP 200 (1,029,646 bytes; 0 hits for secrets, emails, connection IDs or redacted). 1440×900 · 1280×800 · 390×844 · 360×800: no horizontal scroll, `SELF-GRADE 8/8 PASS`, `REPEAT OFFENDER ×4`, P7 forgive log + resurrection plan |
+| Live evidence bundle | `work/workspace/state/evidence/fly-20261228/` — `ledger-summary.json`, `calls.jsonl`, `raw/`, `verify.txt`, `forgive.txt`, `undo.txt`, `connectors.txt`, `sprite.txt`, `automation.json`, `screenshots/` |
+| Live-only fix (2026-12-28) | `parseSearchMatches` now also reads the fields that the live Pinecone `2026-10` documents/search response returns at the top level of each match (`_id`, `_score`, `_clauses`, fields), not only nested `fields`/`metadata` — without it every live repeat verdict was `rejected_other_repo`. +1 regression test using the real response shape |
+
+Live screenshots (captured from the Sprite, not the fixture):
+[coal receipt 1440](docs/screenshots/fixture-coal-receipt-1440x900.png) ·
+[control room 1440](docs/screenshots/fixture-control-room-1440x900.png) ·
+[control room 1280](docs/screenshots/fixture-control-room-1280x800.png) ·
+[control room 390](docs/screenshots/fixture-control-room-390x844.png) ·
+[control room 360](docs/screenshots/fixture-control-room-360x800.png) ·
+[repeat docket 1440](docs/screenshots/fixture-repeat-docket-1440x900.png) ·
+[self-grade 1440](docs/screenshots/fixture-self-grade-1440x900.png) ·
+[forgive 390](docs/screenshots/fixture-forgive-390x844.png) ·
+[automation 1440](docs/screenshots/fixture-automation-1440x900.png) ·
+[reproduce 1440](docs/screenshots/fixture-reproduce-1440x900.png)
 
 Mock runs are labelled everywhere: the fixture run sets `run.sprite = "mock-local"` and the page
 shows a `MOCK RUN — LOCAL FIXTURES · NOT A LIVE SPRITE RUN` banner. Live Sprite runs use
@@ -235,7 +251,8 @@ request (default 3, range 1–6). `KRAMPUS_RETRY_BASE_MS` starts at 500 and
 ## Control Room (the page)
 
 `public/index.html` is rendered deterministically from `ledger.json` (no `Date.now()` in render, no
-external `<script>`, `<link>`, fonts, images or analytics; ≤ 150 KB).
+external `<script>`, `<link>`, fonts, images or analytics; the fixture page is ≈71 KB — the live
+2026-12-28 page is ≈1.0 MB because P5 lists every accumulated call: 841 rows across five runs).
 
 | Panel | Title | Shows |
 |---|---|---|
@@ -262,11 +279,12 @@ guide. Follow the timeline through FORGIVEN → UNDONE → FORGIVEN and compare 
 - [Live verification checklist](docs/live-verification.md)
 - [90-second demo script](docs/demo-90s-script.md)
 - [Submission copy and checklist](docs/submission-draft.md)
-- [Screenshots](docs/screenshots/) — captured from `examples/mock-run` (MOCK RUN) at 1440×900 and 390×844.
+- [Mock screenshots](docs/screenshots/) — captured from `examples/mock-run` (MOCK RUN) at 1440×900 and 390×844.
   - [control-room-1440x900.png](docs/screenshots/control-room-1440x900.png)
   - [control-room-390x844.png](docs/screenshots/control-room-390x844.png)
   - [coal-receipt-1440x900.png](docs/screenshots/coal-receipt-1440x900.png)
   - [forgive-flow-390x844.png](docs/screenshots/forgive-flow-390x844.png)
+- [Live screenshots](docs/screenshots/) — captured from Sprite `krampus-1` on 2026-12-28 (no MOCK banner) at 1440×900, 1280×800, 390×844 and 360×800, plus panel shots.
 
 ---
 
@@ -279,10 +297,13 @@ guide. Follow the timeline through FORGIVEN → UNDONE → FORGIVEN and compare 
 - Team: **mg_nomad / Independent**
 - First commit: `41f447b` at `2026-12-26T17:18:46+09:00` (earliest commit, verified with `git log --format=%cI | tail -1`)
 - 2026-12-26 evening — adapter resilience pass (working tree, committed after).
-- Timeline: 2026-12-26 — repo, ledger v3 schema, rules, Repeat Offender, forgive checkpoints,
-  resurrection plan, Control Room, self-grade, mock fixture run, tests → planned for 12-26 night: live Sprite
-  run, connector evidence → 12-27..12-30: 23:59 automation, residual hardening → 12-31/01-01: demo,
-  final submission.
+- 2026-12-27 00:27 KST — `96a0c58` resilience & embedding layer, live connector path, Control Room render,
+  submission docs (100 tests).
+- 2026-12-28 17:00–17:14 KST — **live run**: GitHub OAuth + Pinecone BYOK connectors, Sprite `krampus-1`,
+  real Pinecone index `krampus` (managed, aws us-east-1), live audit (`SELF-GRADE 8/8 PASS`), live
+  forgive → undo, nightly 23:59 KST automation, live Control Room screenshots at four viewports.
+  Live-only fix: `parseSearchMatches` reads top-level fields from the `2026-10` search response.
+- Timeline: 12-29..12-30 residual hardening → 12-31/01-01: demo video, final submission.
 
 ---
 
@@ -347,8 +368,8 @@ src/
 fixtures/mock-github.json  fictional 2023–2026 GitHub snapshot used by MOCK=1 and the tests
 examples/mock-run/         committed MOCK RUN output (ledger, page, evidence, otel log)
 scripts/e2e-mock.sh        isolated audit, verify, forgive, undo and re-forgive
-docs/                      live verification, demo script and submission draft
-test/                      100 tests (bun:test) including rules, repeat, self-grade, forgive, audit, gateway
+docs/                      live verification, demo script, submission draft, mock + live screenshots
+test/                      101 tests (bun:test) including rules, repeat, self-grade, forgive, audit, gateway
   resilience.test.ts       retry policy, failure kinds and backoff
   adapters.test.ts         connector errors, partial snapshots and fallback
   render.test.ts           adapter strip, receipt proof and forgiveness timeline

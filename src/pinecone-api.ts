@@ -73,7 +73,9 @@ export function parseSearchMatches(json: unknown): SearchMatch[] {
     const id = record._id ?? record.id;
     const score = record._score ?? record.score;
     if (typeof id !== "string" || typeof score !== "number") continue;
-    const fieldsSource = asRecord(record.fields) ?? asRecord(record.metadata) ?? {};
+    // The live 2026-10 documents/search response puts requested fields at the top level
+    // of each match (alongside _id, _score and _clauses); mock and older shapes nest them.
+    const fieldsSource = asRecord(record.fields) ?? asRecord(record.metadata) ?? record;
     const fields: SearchMatch["fields"] = {};
     if (typeof fieldsSource.title === "string") fields.title = fieldsSource.title;
     if (typeof fieldsSource.repo === "string") fields.repo = fieldsSource.repo;

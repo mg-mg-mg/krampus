@@ -153,6 +153,40 @@ describe("pinecone response parsing", () => {
       ],
     });
   });
+
+  test("parseSearchMatches reads top-level fields from the live 2026-10 response", () => {
+    const matches = parseSearchMatches({
+      matches: [
+        {
+          _id: "5e389dd8807679e5",
+          _score: 0.032786883,
+          _clauses: [
+            { rank: 1, score: 6.41971 },
+            { rank: 1, score: 0.56009364 },
+          ],
+          evidence_url: "https://github.com/mg-mg-mg/sample-quiet-repo",
+          repo: "mg-mg-mg/sample-quiet-repo",
+          rule_id: "N4",
+          title: "mg-mg-mg/sample-quiet-repo",
+          year: 2023.0,
+        },
+      ],
+      namespace: "y2023",
+      usage: { read_units: 1, egress_bytes: 209, embed_total_tokens: 23 },
+    });
+    expect(matches).toHaveLength(1);
+    expect(matches[0]).toEqual({
+      _id: "5e389dd8807679e5",
+      _score: 0.032786883,
+      fields: {
+        title: "mg-mg-mg/sample-quiet-repo",
+        repo: "mg-mg-mg/sample-quiet-repo",
+        year: 2023,
+        rule_id: "N4",
+        evidence_url: "https://github.com/mg-mg-mg/sample-quiet-repo",
+      },
+    });
+  });
 });
 
 describe("GitHub live helpers", () => {
