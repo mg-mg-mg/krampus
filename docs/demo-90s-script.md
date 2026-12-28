@@ -4,6 +4,10 @@
 90 s · 1920×1080 or 1440×900 screen capture plus terminal · optional voiceover · no music needed.  
 Use the **LIVE Sprite run** for the final recording. Keep `MOCK RUN — LOCAL FIXTURES` on screen throughout any `MOCK=1` shot, including terminal inserts.
 
+**Rendered** — [demo-90s-script.md](demo-90s-script.md) · 90.5 s · 1280×720 · H.264 · 4.2 MB · recorded 2026-12-28 from the live **public** Control Room (anonymous, no MOCK banner).
+Chapters: 01 The Coal Receipt (0:00) · 02 Which Years Counted — And Why (0:15) · 03 Nightly Checkpoint → Search Result (0:40) · 04 Forgive → Undo (1:00) · 05 Three Half-Hour Steps (1:15).
+Captions C1–C5 as below; S4 shows the recorded live forgive/undo output (17:12–17:13 KST) beside the P7 log rows (FORGIVEN fg-001 → UNDONE, identical hash).
+
 ## Shot list
 
 Use the actual ledger values throughout. The ×3 storyboard assumes the run supports those years,

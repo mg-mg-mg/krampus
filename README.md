@@ -34,7 +34,7 @@ and a self-grade (`SV1`–`SV8`) computed from measured values only.
 | Full pipeline on local fixtures (`MOCK=1`): audit → ledger → Pinecone documents/vectors → Repeat Offender → self-grade → Control Room → forgive → undo | ✅ runs, `bun test`: **101 pass**, typecheck + lint clean |
 | E2E mock · [`scripts/e2e-mock.sh`](scripts/e2e-mock.sh) | ✅ PASS · audit → verify → forgive → undo → forgive, same v2 receipt hash |
 | Adapter resilience and status | ✅ Tested locally · retries, partial snapshots, vector fallback, `run.adapters` strip and P5 evidence |
-| Docs | [Live verification](docs/live-verification.md) · [90-second demo](docs/demo-90s-script.md) · [Submission draft](docs/submission-draft.md) |
+| Docs | [Live verification](docs/live-verification.md) · [90-second demo script](docs/demo-90s-script.md) · [demo video](docs/demo-90s-script.md) · [Submission draft](docs/submission-draft.md) |
 | Example output committed | ✅ [`examples/mock-run/`](examples/mock-run) — `ledger.json`, `public/index.html`, `evidence/`, `logs/otel.jsonl` |
 | **Live Sprite run (`krampus-1`) · Sprites connectors · real Pinecone index** | ✅ **2026-12-28** — `krampus audit` inside Sprite `krampus-1` (no MOCK banner, `run.sprite = "krampus-1"`): **54 naughty · 58 nice · 125 excluded · 9 repeat offenders**, badge **`REPEAT OFFENDER ×4`** (`mg-mg-mg/sample-quiet-repo`), adapters `github: ok · oauth-connector · 242 requests · 0 failures` / `pinecone: ok · documents · 168 requests · 0 failures` (per run), **`SELF-GRADE 8/8 PASS`** (SV1 112/112 links, SV2 0/54 false positives, SV5 9/9, SV6 504/504 at the first 8/8 run) |
 | Live forgive → undo | ✅ 2026-12-28 — `krampus forgive n:mg-mg-mg/sample-repo:commit:3922971` → ledger v1→v2, hash `sha256:0e6ce30f180d…` → `sha256:d04af396559f…`, checkpoint `cp-20261228-081258`, call `pc-673`; `krampus undo forgive cp-20261228-081258` → v1, hash identical (`✓ restored … (identical)`) |
@@ -278,6 +278,7 @@ guide. Follow the timeline through FORGIVEN → UNDONE → FORGIVEN and compare 
 
 - [Live verification checklist](docs/live-verification.md)
 - [90-second demo script](docs/demo-90s-script.md)
+- [90-second demo video](docs/demo-90s-script.md) — MP4 · 1280×720 · 90.5 s · 4.2 MB — recorded 2026-12-28 from the live **public** Control Room (anonymous, Playwright `recordVideo` → ffmpeg; live run values, no MOCK banner)
 - [Submission copy and checklist](docs/submission-draft.md)
 - [Mock screenshots](docs/screenshots/) — captured from `examples/mock-run` (MOCK RUN) at 1440×900 and 390×844.
   - [control-room-1440x900.png](docs/screenshots/control-room-1440x900.png)
@@ -303,7 +304,9 @@ guide. Follow the timeline through FORGIVEN → UNDONE → FORGIVEN and compare 
   real Pinecone index `krampus` (managed, aws us-east-1), live audit (`SELF-GRADE 8/8 PASS`), live
   forgive → undo, nightly 23:59 KST automation, live Control Room screenshots at four viewports.
   Live-only fix: `parseSearchMatches` reads top-level fields from the `2026-10` search response.
-- Timeline: 12-29..12-30 residual hardening → 12-31/01-01: demo video, final submission.
+- 2026-12-28 17:30–17:45 KST — Control Room made **public** (`url_settings.auth = public`; anonymous `curl` HTTP 200) and the
+  90-second demo video recorded from it (`docs/demo-90s-script.md`, chapters 01–05, C1–C5 captions).
+- Timeline: 12-29..12-30 residual hardening → 12-31/01-01: final submission.
 
 ---
 

@@ -33,7 +33,7 @@ Krampus picks one open repeat offender for three 30-minute sessions and drafts a
 - Nightly automation `krampus-nightly`: cron `59 23 * * *` Asia/Seoul, exec `after: sleep_if_woken`; first trigger `run-20261228-1711` exit 0 in 68.8 s, next run 23:59 KST
 
 **Code** · https://github.com/mg-mg-mg/krampus
-**Demo** · [DEMO VIDEO] (URL pending) · live Control Room `https://http--krampus-1--default--mg-444.sprites.app/` (**public** — no login; anonymous HTTP 200 verified 2026-12-28 17:30 KST)
+**Demo** · video `docs/demo-90s-script.md` (90.5 s · 1280×720 · 4.2 MB, recorded from the live public Control Room; upload URL pending) · live Control Room `https://http--krampus-1--default--mg-444.sprites.app/` (**public** — no login; anonymous HTTP 200 verified 2026-12-28 17:30 KST)
 
 ## Share drafts
 
@@ -70,7 +70,7 @@ Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and s
 - [x] Built during Hack-mas. First commit `41f447b` at `2026-12-26T17:18:46+09:00`.
 - [x] Demonstrate the agent running on Fly.io Sprites. Sprite `krampus-1`, live audit `run-20261228-1713`, `SELF-GRADE 8/8 PASS`.
 - [x] Prove at least one Sprites connector. Both GitHub OAuth and Pinecone BYOK captured (`connectors.txt`, `run.adapters`, P5 call log). Credentials stay in the gateway.
-- [ ] Submit a working code link, demo link and the one- or two-sentence description. (Code link ready; demo video to record; official form URL to confirm.)
+- [ ] Submit a working code link, demo link and the one- or two-sentence description. (Code link ready; demo video recorded at `docs/demo-90s-script.md`; upload URL + official form URL to confirm.)
 - [ ] Publish one share post with a short demo and tag @flydotio. Save the post link.
 - [ ] Confirm one entry per developer and compliance with the Fly.io Terms of Service.
 - [x] Use team **mg_nomad / Independent**. Omit company affiliations and personal contact info from public copy.
@@ -92,6 +92,6 @@ Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and s
 
 ## Still unverified
 
-- Demo video URL (to record) and the official submission form URL are still pending.
+- Demo video is recorded (`docs/demo-90s-script.md`) but not yet uploaded — its public URL (YouTube/X) and the official submission form URL are still pending.
 - ~~The live Control Room URL is authenticated~~ — **made public 2026-12-28 17:30 KST** (`url_settings.auth = public`); anonymous `curl` HTTP 200, no secrets/emails/connection IDs in the HTML.
 - Pinecone billing page not inspected (API key + index work; Starter plan is $0 by price page; no card was entered during this work).
