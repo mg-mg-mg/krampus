@@ -26,7 +26,7 @@ import {
   discoverConnector,
   type ConnectorDiscovery,
 } from "./gateway-transport.ts";
-import { collectGitHubSnapshot, githubLinkToApiPath } from "./github-live.ts";
+import { collectGitHubSnapshot, checkPublicLink } from "./github-live.ts";
 import { krampusPaths, readLedgerFile } from "./store.ts";
 
 interface Args {
@@ -161,13 +161,8 @@ async function buildSpriteRuntime(root: string, startSequence: number): Promise<
     now,
     loadSnapshot: () => collectGitHubSnapshot(github, { since: "2023-01-01T00:00:00Z", now }),
     checkLink: async (url: string) => {
-      const status = githubTracker.snapshot();
-      if (status.rate_limit_remaining === 0) return 429;
-      if (status.last_status === 401) return 401;
-      const apiPath = githubLinkToApiPath(url);
-      if (apiPath === null) return 404;
-      const response = await github.get(apiPath);
-      return response.status;
+      // SV1 measures public reachability the way a judge sees it: anonymous, no token, no cookie.
+      return checkPublicLink(url);
     },
     pinecone,
     recorder,

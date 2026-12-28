@@ -2,7 +2,7 @@ import { afterEach, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { localEmbedding } from "../src/embedding.ts";
 import { GitHubGatewayClient, SpritesPineconeTransport } from "../src/gateway-transport.ts";
-import { collectGitHubSnapshot, GitHubAdapterError } from "../src/github-live.ts";
+import { collectGitHubSnapshot, checkPublicLink, GitHubAdapterError } from "../src/github-live.ts";
 import { PineconeApi } from "../src/pinecone-api.ts";
 import { AdapterStatusTracker } from "../src/resilience.ts";
 import { parseLedger } from "../src/schema.ts";
@@ -26,13 +26,40 @@ function gateway(...responses: (Response | Error)[]) {
 const json = (body: unknown, status = 200, headers: Record<string, string> = {}) =>
   Response.json(body, { status, headers });
 const user = () => json({ login: "me" });
-const repos = ["a", "b"].map((name) => ({ full_name: "me/" + name, html_url: "https://github.com/me/" + name }));
+const repos = ["a", "b"].map((name) => ({
+  full_name: "me/" + name,
+  html_url: "https://github.com/me/" + name,
+  private: false,
+}));
 const since = "2023-01-01T00:00:00Z";
 function github(...responses: (Response | Error)[]) {
   const { urls, options } = gateway(...responses);
   const client = new GitHubGatewayClient(options);
   return { urls, collect: (maxPages = 2) => collectGitHubSnapshot(client, { since, maxPages }) };
 }
+
+test("checkPublicLink HEADs anonymously, follows same-host redirects and rejects login redirects", async () => {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const reply = (status: number, location?: string) =>
+    new Response(null, { status, headers: location === undefined ? {} : { location } });
+  const fetchImpl = (async (input: string | URL | Request, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+    calls.push({ url, init: init ?? {} });
+    if (url.endsWith("/pull/1")) return reply(302, "https://github.com/me/a/issues/1");
+    if (url.endsWith("/issues/1")) return reply(200);
+    if (url.endsWith("/private")) return reply(404);
+    if (url.endsWith("/login-redirect")) return reply(302, "https://github.com/login?return_to=x");
+    return reply(500);
+  }) as typeof fetch;
+  expect(await checkPublicLink("https://github.com/me/a/pull/1", fetchImpl)).toBe(200);
+  expect(await checkPublicLink("https://github.com/me/private", fetchImpl)).toBe(404);
+  expect(await checkPublicLink("https://github.com/me/login-redirect", fetchImpl)).toBe(403);
+  expect(await checkPublicLink("https://example.com/x", fetchImpl)).toBe(404);
+  const headers = calls[0]?.init.headers as Record<string, string>;
+  expect(calls[0]?.init.method).toBe("HEAD");
+  expect(headers.Authorization).toBeUndefined();
+  expect(headers.Cookie).toBeUndefined();
+});
 
 test("GitHub rejects a 401 once with reconnect guidance", async () => {
   const { urls, collect } = github(json({}, 401));
@@ -103,11 +130,26 @@ test("GitHub continues after exhausted timeouts but stops on credential rejectio
   expect(urls).toHaveLength(6);
 });
 
+test("GitHub requests public repos only and drops any entry that is not explicitly private === false", async () => {
+  const mixed = [
+    { full_name: "me/pub", html_url: "https://github.com/me/pub", private: false },
+    { full_name: "me/secret", html_url: "https://github.com/me/secret", private: true },
+    { full_name: "me/unknown", html_url: "https://github.com/me/unknown" },
+  ];
+  const { urls, collect } = github(user(), json(mixed), json([]), json([]), json([]));
+  const snapshot = await collect();
+  expect(urls[1]).toBe(base + "/user/repos?type=owner&sort=pushed&visibility=public&per_page=100");
+  expect(snapshot.repos.map((repo) => repo.repo)).toEqual(["me/pub"]);
+  expect(snapshot.repo_scope).toEqual({ returned: 1, audited: 1, cap: 40 });
+  expect(urls.join(" ")).not.toContain("me/secret");
+  expect(urls.join(" ")).not.toContain("me/unknown");
+});
+
 test("GitHub uses the gateway for linked pages and respects page caps", async () => {
   const page = () => json([], 200, { link: '<https://elsewhere.test/path>; rel="next"' });
   const { urls, collect } = github(user(), page(), page(), page());
   await collect(3);
-  const first = base + "/user/repos?type=owner&sort=pushed&per_page=100";
+  const first = base + "/user/repos?type=owner&sort=pushed&visibility=public&per_page=100";
   expect(urls.slice(1)).toEqual([first, first + "&page=2", first + "&page=3"]);
   const repo = github(user(), json(repos.slice(0, 1)), page(), page(), page(), page(), page(), page());
   await repo.collect();

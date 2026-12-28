@@ -5,7 +5,21 @@ import type { LedgerItem, ResurrectionPlan, RuleId } from "./types.ts";
 import { clamp, round3 } from "./text.ts";
 
 export const NEATNESS: Record<RuleId, number> = { N1: 0.8, N2: 0.7, N3: 0.55, N4: 0.35, P1: 0, P2: 0, P3: 0, P4: 0 };
-export const RECENCY_WINDOW_DAYS = 30;
+/** Rule priority multiplier: fresh, actionable rules (N1/N2/N3) outrank dormant repos (N4). */
+export const RULE_PRIORITY: Record<RuleId, number> = {
+  N1: 1,
+  N2: 0.95,
+  N3: 0.9,
+  N4: 0.55,
+  P1: 0,
+  P2: 0,
+  P3: 0,
+  P4: 0,
+};
+/** recency counts down over the year past a rule's own line: clamp(1 − overdue / 365, 0, 1). */
+export const RECENCY_WINDOW_DAYS = 365;
+/** Overdue by two years or more (730 days past the rule's line) → an archive plan instead of a revive plan. */
+export const ARCHIVE_AFTER_DAYS = 730;
 export const RECENCY_WEIGHT = 0.4;
 export const NEATNESS_WEIGHT = 0.4;
 export const REPEAT_WEIGHT = 0.2;
@@ -17,21 +31,69 @@ export const FORMULA_CONSTANTS = [
   REPEAT_WEIGHT,
   REPEAT_SCALE,
   RECENCY_WINDOW_DAYS,
+  ARCHIVE_AFTER_DAYS,
+  ...Object.values(RULE_PRIORITY).filter((value) => value > 0),
 ].map((value) => String(value));
 
 const DAY_MS = 86_400_000;
 
-export function recencyOf(item: LedgerItem, now: Date): number {
-  const days = (now.getTime() - Date.parse(item.evidence.last_activity_at)) / DAY_MS;
-  return round3(clamp(1 - days / RECENCY_WINDOW_DAYS, 0, 1));
+type Scalar = string | number | boolean | undefined;
+
+function numberOf(value: Scalar, fallback: number): number {
+  if (typeof value === "number") return value;
+  if (typeof value === "string" && value.trim() !== "") {
+    const parsed = Number(value);
+    if (Number.isFinite(parsed)) return parsed;
+  }
+  return fallback;
 }
 
-/** weight = 0.4·recency + 0.4·neatness + 0.2·(repeat.count/4) */
+/**
+ * Days past the rule's own line: N1 (7-day review line), N2 (30-day idle line),
+ * N3 (commit age — a TODO has no day threshold), N4 (90-day dormancy line).
+ */
+export function overdueDays(item: LedgerItem, now: Date): number {
+  const observed = item.rule_check.observed;
+  const threshold = item.rule_check.threshold;
+  switch (item.rule_id) {
+    case "N1":
+      return Math.max(0, numberOf(observed.age_days, item.evidence.age_days) - numberOf(threshold.min_age_days, 7));
+    case "N2":
+      return Math.max(
+        0,
+        numberOf(observed.last_activity_age_days, item.evidence.age_days) - numberOf(threshold.min_idle_days, 30),
+      );
+    case "N3":
+      return Math.max(0, numberOf(observed.age_days, item.evidence.age_days));
+    case "N4":
+      return Math.max(
+        0,
+        numberOf(observed.days_since_push, item.evidence.age_days) - numberOf(threshold.min_dormant_days, 90),
+      );
+    default: {
+      const days = (now.getTime() - Date.parse(item.evidence.last_activity_at)) / DAY_MS;
+      return Math.max(0, days);
+    }
+  }
+}
+
+/**
+ * Recency of the rule line: 1.0 when the item just crossed its rule's threshold, falling linearly
+ * to 0 over 365 overdue days. The old formula (1 − days_since_activity / 30) was always 0 for
+ * N2/N4 because every qualifying item is already ≥ 30 / ≥ 90 days old.
+ */
+export function recencyOf(item: LedgerItem, now: Date): number {
+  const overdue = overdueDays(item, now);
+  return round3(clamp(1 - overdue / RECENCY_WINDOW_DAYS, 0, 1));
+}
+
+/** weight = priority × [0.4·recency + 0.4·neatness + 0.2·(repeat.count/4)] */
 export function computeWeight(item: LedgerItem, now: Date): number {
   const recency = recencyOf(item, now);
   const neatness = NEATNESS[item.rule_id];
+  const priority = RULE_PRIORITY[item.rule_id];
   const repeatShare = item.repeat.count / REPEAT_SCALE;
-  return round3(RECENCY_WEIGHT * recency + NEATNESS_WEIGHT * neatness + REPEAT_WEIGHT * repeatShare);
+  return round3(priority * (RECENCY_WEIGHT * recency + NEATNESS_WEIGHT * neatness + REPEAT_WEIGHT * repeatShare));
 }
 
 /** Fills items[].weight in place: naughty items are ranked, nice items carry 0. */
@@ -44,9 +106,11 @@ export function applyWeights(items: LedgerItem[], now: Date): void {
 function scoreFormula(item: LedgerItem, now: Date): string {
   const recency = recencyOf(item, now);
   const neatness = NEATNESS[item.rule_id];
+  const priority = RULE_PRIORITY[item.rule_id];
   return (
-    `weight = ${RECENCY_WEIGHT}·recency(${recency.toFixed(2)}) + ${NEATNESS_WEIGHT}·neatness(${neatness.toFixed(2)}) + ` +
-    `${REPEAT_WEIGHT}·(repeat.count/${REPEAT_SCALE} = ${item.repeat.count}/${REPEAT_SCALE}) = ${item.weight.toFixed(3)}`
+    `weight = priority(${priority.toFixed(3)}) × [${RECENCY_WEIGHT}·recency(${recency.toFixed(3)}) + ` +
+    `${NEATNESS_WEIGHT}·neatness(${neatness.toFixed(2)}) + ` +
+    `${REPEAT_WEIGHT}·(repeat.count/${REPEAT_SCALE} = ${item.repeat.count}/${REPEAT_SCALE})] = ${item.weight.toFixed(3)}`
   );
 }
 
@@ -62,7 +126,33 @@ interface StepText {
   detail: string;
 }
 
-function stepsFor(item: LedgerItem): StepText[] {
+function archiveStepsFor(item: LedgerItem, now: Date): StepText[] {
+  const repo = item.repo;
+  const days = numberOf(item.rule_check.observed.days_since_push, item.evidence.age_days);
+  const thresholdDays = numberOf(item.rule_check.threshold.min_dormant_days, 90);
+  const overdue = Math.round(overdueDays(item, now));
+  const count = item.repeat.count;
+  const yearsText = pastYearsText(item);
+  return [
+    {
+      title: "Archive the repository",
+      detail: `Open ${repo} → Settings and archive it: the last push was ${days} days ago (${overdue} days past the ${thresholdDays}-day line).`,
+    },
+    {
+      title: "Leave a one-line note",
+      detail: `Write why it went quiet in ${repo} and link the last commit, so next December needs no guessing.`,
+    },
+    {
+      title: "Close the loop",
+      detail: `Cite the ${yearsText} receipts (FLAGGED IN ${count} YEARS) in the archive note and set the next check.`,
+    },
+  ];
+}
+
+function stepsFor(item: LedgerItem, now: Date): StepText[] {
+  const overdue = overdueDays(item, now);
+  if (overdue >= ARCHIVE_AFTER_DAYS) return archiveStepsFor(item, now);
+
   const repo = item.repo;
   const age = item.evidence.age_days;
   const count = item.repeat.count;
@@ -147,7 +237,8 @@ function stepsFor(item: LedgerItem): StepText[] {
 }
 
 function buildPlan(item: LedgerItem, now: Date): ResurrectionPlan {
-  const steps = stepsFor(item).map((step, index) => ({
+  const kind = overdueDays(item, now) >= ARCHIVE_AFTER_DAYS ? "archive" : "revive";
+  const steps = stepsFor(item, now).map((step, index) => ({
     order: (index + 1) as 1 | 2 | 3,
     minutes: 30 as const,
     title: step.title,
@@ -157,10 +248,11 @@ function buildPlan(item: LedgerItem, now: Date): ResurrectionPlan {
   const cites = item.repeat.matches
     .map((match) => `${match.namespace.slice(1)} receipt ${match.doc_id} (score ${match.score})`)
     .join(", ");
+  const tail = kind === "archive" ? " — past the archive line, so the plan is to archive it." : ".";
   const why =
     item.repeat.matches.length > 0
-      ? `Flagged again: ${cites} — a REPEAT OFFENDER ×${item.repeat.count} that has waited ${item.evidence.age_days} days in ${item.repo}.`
-      : `Waited ${item.evidence.age_days} days in ${item.repo}.`;
+      ? `Flagged again: ${cites} — a REPEAT OFFENDER ×${item.repeat.count} that has waited ${item.evidence.age_days} days in ${item.repo}${tail}`
+      : `Waited ${item.evidence.age_days} days in ${item.repo}${tail}`;
 
   const history = item.repeat.matches
     .map(
@@ -177,20 +269,25 @@ function buildPlan(item: LedgerItem, now: Date): ResurrectionPlan {
     "Repeat history:",
     history,
     "",
-    "Plan (3 × 30 min):",
+    `Plan (3 × 30 min) — ${kind} plan:`,
     steps.map((step) => `${step.order}. ${step.title} — ${step.detail}`).join("\n"),
     "",
     "Draft only — Krampus does not open issues for you.",
   ].join("\n");
 
   return {
+    kind,
     item_id: item.id,
     score: item.weight,
     score_formula: scoreFormula(item, now),
     why,
     cited_doc_ids: item.repeat.matches.map((match) => match.doc_id),
     steps,
-    issue_draft: { title: `Resurrect: ${item.title}`, body, created: false },
+    issue_draft: {
+      title: `${kind === "archive" ? "Archive" : "Resurrect"}: ${item.title}`,
+      body,
+      created: false,
+    },
   };
 }
 

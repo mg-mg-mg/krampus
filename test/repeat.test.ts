@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { buildSearchRequest, evaluateRepeat, type YearSearchOutcome } from "../src/repeat.ts";
+import { buildSearchRequest, evaluateRepeat, readScore, RRF_MAX_SCORE, type YearSearchOutcome } from "../src/repeat.ts";
 import { classifySnapshot } from "../src/rules.ts";
 import { loadSnapshotFixture } from "../src/mock-runtime.ts";
 import { FIXED_NOW } from "./helpers.ts";
@@ -88,7 +88,7 @@ describe("evaluateRepeat", () => {
     expect(repeat.considered.find((entry) => entry.namespace === "y2025")?.outcome).toBe("rejected_weak");
   });
 
-  test("adopts same_repo_score when the same rule scores >= 0.60 even with a different title", () => {
+  test("adopts same_repo_score on the cosine scale when the same rule scores >= 0.60 with a different title", () => {
     const item = naughty("pr:42");
     const repeat = evaluateRepeat(
       item,
@@ -101,6 +101,53 @@ describe("evaluateRepeat", () => {
     );
     expect(repeat.count).toBe(2);
     expect(repeat.matches[0]?.anchor).toBe("same_repo_score");
+  });
+
+  test("adopts same_repo_score from live RRF _clauses (rank 1 + rank 1 ≈ 0.0328) with a different title", () => {
+    const item = naughty("pr:42");
+    const live = match({ title: "completely other words", rule_id: "N1" }, "docscore", 0.032786883);
+    live.clauses = [
+      { rank: 1, score: 6.86 },
+      { rank: 1, score: 0.56 },
+    ];
+    const repeat = evaluateRepeat(item, [outcome("y2023", []), outcome("y2024", [live]), outcome("y2025", [])], 2026);
+    expect(repeat.count).toBe(2);
+    expect(repeat.matches[0]?.anchor).toBe("same_repo_score");
+  });
+
+  test("rejects a same-rule RRF match whose clauses rank too low (normalised RRF < 0.90)", () => {
+    const item = naughty("pr:42");
+    const weak = match({ title: "completely other words", rule_id: "N1" }, "docweak", 0.023);
+    weak.clauses = [
+      { rank: 12, score: 1.1 },
+      { rank: 15, score: 0.3 },
+    ];
+    const repeat = evaluateRepeat(item, [outcome("y2023", []), outcome("y2024", [weak]), outcome("y2025", [])], 2026);
+    expect(repeat.count).toBe(1);
+    const considered = repeat.considered.find((entry) => entry.namespace === "y2024");
+    expect(considered?.outcome).toBe("rejected_weak");
+    expect(considered?.reason).toContain("RRF 0.023");
+    expect(considered?.reason).toContain("RRF ≥ 0.90");
+  });
+
+  test("readScore: RRF clauses are normalised to the 2-clause maximum; cosine _score keeps 0.60", () => {
+    const top = match({ rule_id: "N4" }, "a", RRF_MAX_SCORE);
+    top.clauses = [
+      { rank: 1, score: 6.8 },
+      { rank: 1, score: 0.56 },
+    ];
+    expect(readScore(top)).toMatchObject({ scale: "rrf", meetsThreshold: true });
+    expect(readScore(top).normalized).toBeCloseTo(1, 6);
+
+    const low = match({ rule_id: "N4" }, "b", 0.02);
+    low.clauses = [
+      { rank: 9, score: 1 },
+      { rank: 9, score: 0.2 },
+    ];
+    expect(readScore(low)).toMatchObject({ scale: "rrf", meetsThreshold: false });
+
+    expect(readScore(match({ rule_id: "N1" }, "c", 0.65))).toMatchObject({ scale: "cosine", meetsThreshold: true });
+    expect(readScore(match({ rule_id: "N1" }, "d", 0.59))).toMatchObject({ scale: "cosine", meetsThreshold: false });
   });
 
   test("rejects a weak match and records best_doc_id + best_score in considered", () => {

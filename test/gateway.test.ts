@@ -154,7 +154,7 @@ describe("pinecone response parsing", () => {
     });
   });
 
-  test("parseSearchMatches reads top-level fields from the live 2026-10 response", () => {
+  test("parseSearchMatches reads top-level fields and _clauses from the live 2026-10 response", () => {
     const matches = parseSearchMatches({
       matches: [
         {
@@ -178,6 +178,10 @@ describe("pinecone response parsing", () => {
     expect(matches[0]).toEqual({
       _id: "5e389dd8807679e5",
       _score: 0.032786883,
+      clauses: [
+        { rank: 1, score: 6.41971 },
+        { rank: 1, score: 0.56009364 },
+      ],
       fields: {
         title: "mg-mg-mg/sample-quiet-repo",
         repo: "mg-mg-mg/sample-quiet-repo",

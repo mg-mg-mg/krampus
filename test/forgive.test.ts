@@ -58,8 +58,12 @@ describe("forgive + undo forgive (checkpoint restore model)", () => {
       const files = readdirSync(join(root, "checkpoints"));
       expect(files.some((name) => name.startsWith(forgiven.checkpointId) && name.endsWith(".meta.json"))).toBe(true);
 
-      // self-grade recomputed on the forgiven ledger
+      // self-grade recomputed on the forgiven ledger; the forgive run grades only its own call
+      expect(forgiven.ledger.run.call_ids).toEqual(["pc-018"]);
       expect(ledger.self_verification.headline).toBe("SELF-GRADE 8/8 PASS");
+      expect(ledger.self_verification.checks.find((check) => check.id === "SV6")?.detail).toBe(
+        "Pinecone gateway: 1/1 calls captured (HTTP 2xx, this run)",
+      );
       expect(parseLedger(JSON.parse(JSON.stringify(ledger))).ledger_version).toBe(2);
     } finally {
       removeRoot(root);
@@ -91,6 +95,13 @@ describe("forgive + undo forgive (checkpoint restore model)", () => {
       expect(undone.ledger.checkpoints.map((entry) => entry.kind)).toEqual(["pre-forgive", "undo-forgive"]);
       expect(undone.ledger.checkpoints[1]?.ledger_version_before).toBe(2);
       expect(undone.ledger.checkpoints[1]?.ledger_version_after).toBe(1);
+      // the undo record gets its own id (-undo suffix) and a snapshot-info line, not a second restore command
+      expect(undone.ledger.checkpoints[1]?.checkpoint_id).toBe(`${forgiven.checkpointId}-undo`);
+      expect(undone.ledger.checkpoints[1]?.restorable_by).toContain("undo record");
+      expect(undone.ledger.checkpoints[1]?.restorable_by).not.toContain("krampus undo forgive");
+      // self-grade is refreshed after undo (not left on the forgiven ledger's snapshot)
+      expect(undone.ledger.self_verification.headline).toBe("SELF-GRADE 8/8 PASS");
+      expect(undone.ledger.self_verification.computed_at).toBe(undoBundle.forgiveRuntime.now().toISOString());
 
       // persisted on disk
       const fromDisk = readLedgerFile({ ...pathsOf(root) });

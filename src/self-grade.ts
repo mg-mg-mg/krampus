@@ -7,7 +7,28 @@ import type { Ledger, LedgerItem, SelfCheck, SelfVerification } from "./types.ts
 import { receiptHashOf } from "./canonical.ts";
 import { recheckRuleCheck } from "./rules.ts";
 import { extractNumbers } from "./text.ts";
-import { FORMULA_CONSTANTS, NEATNESS, recencyOf } from "./resurrection.ts";
+import { FORMULA_CONSTANTS, NEATNESS, RULE_PRIORITY, recencyOf } from "./resurrection.ts";
+
+/**
+ * Calls recorded by the ledger's current run. `run.call_ids` is written by every audit and forgive
+ * run; ledgers from before that field fall back to calls at or after `run.started_at`.
+ * Earlier runs are history and are not graded by SV6.
+ */
+export function runCalls(ledger: Ledger): Ledger["pinecone_calls"] {
+  const ids = ledger.run.call_ids;
+  if (ids !== undefined) {
+    const wanted = new Set(ids);
+    return ledger.pinecone_calls.filter((call) => wanted.has(call.call_id));
+  }
+  const started = Date.parse(ledger.run.started_at);
+  return ledger.pinecone_calls.filter((call) => Date.parse(call.at) >= started);
+}
+
+/** Calls from earlier runs (not graded). */
+export function historyCalls(ledger: Ledger): Ledger["pinecone_calls"] {
+  const current = new Set(runCalls(ledger).map((call) => call.call_id));
+  return ledger.pinecone_calls.filter((call) => !current.has(call.call_id));
+}
 
 export interface SelfGradeInput {
   ledger: Ledger;
@@ -47,8 +68,8 @@ function sv1(ledger: Ledger): SelfCheck {
   return check(
     "SV1",
     "evidence_link_survival",
-    "GET each item's evidence URL through the GitHub connector; 200/206/301/302 counts as reachable",
-    "reachable / items >= 0.95",
+    "anonymous HEAD on each item's evidence URL (github.com, without auth — no token, no cookie); 200/206/301/302 counts as reachable",
+    "public reachable / items >= 0.95",
     total > 0 && ratio >= 0.95,
     `Evidence links: ${good}/${total} reachable (${percent}%)`,
     good,
@@ -147,7 +168,8 @@ function sv5(ledger: Ledger): SelfCheck {
 }
 
 function sv6(ledger: Ledger, evidenceDir: string | undefined): SelfCheck {
-  const calls = ledger.pinecone_calls;
+  // Grade this run's calls only; earlier runs stay in the ledger as history (not graded).
+  const calls = runCalls(ledger);
   const fileExists = (call: Ledger["pinecone_calls"][number]): boolean => {
     if (evidenceDir === undefined) return true;
     return existsSync(join(evidenceDir, call.evidence_file.replace(/^evidence\//, "")));
@@ -160,14 +182,19 @@ function sv6(ledger: Ledger, evidenceDir: string | undefined): SelfCheck {
       call.step === "documents.upsert" || call.step === "vectors.upsert" || call.step === "documents.upsert.forgive",
   );
   const hasSearch = calls.some((call) => call.step === "documents.search" || call.step === "vectors.query");
-  const passed = calls.length > 0 && good === calls.length && hasUpsert && hasSearch;
+  const forgiveRun = ledger.run.trigger === "forgive";
+  const passed = calls.length > 0 && good === calls.length && hasUpsert && (forgiveRun || hasSearch);
   return check(
     "SV6",
     "pinecone_calls_captured",
-    "every gateway call is HTTP 2xx with an evidence_file on disk, and the run has ≥ 1 upsert and ≥ 1 search",
-    "2xx calls with evidence / all calls == all",
+    forgiveRun
+      ? "this run's gateway calls (the forgive upsert) are HTTP 2xx with an evidence_file on disk; earlier runs are history, not graded"
+      : "every gateway call of this run is HTTP 2xx with an evidence_file on disk, and the run has ≥ 1 upsert and ≥ 1 search; earlier runs are history, not graded",
+    forgiveRun
+      ? "2xx calls with evidence / this-run calls == all (≥ 1 upsert)"
+      : "2xx calls with evidence / this-run calls == all (≥ 1 upsert, ≥ 1 search)",
     passed,
-    `Pinecone gateway: ${good}/${calls.length} calls captured (HTTP 2xx)`,
+    `Pinecone gateway: ${good}/${calls.length} calls captured (HTTP 2xx, this run)`,
     good,
     calls.length,
   );
@@ -188,9 +215,8 @@ function sv7(ledger: Ledger, html: string): SelfCheck {
     "scan ledger JSON + rendered HTML for credential-shaped strings (key headers, auth headers, env key names, connection ids)",
     "secret pattern hits == 0",
     hits === 0,
-    `Secrets in output: ${hits}`,
+    `Secrets found: ${hits}`,
     hits,
-    0,
   );
 }
 
@@ -260,6 +286,7 @@ function sv8(ledger: Ledger, now: Date): SelfCheck {
       const derived = JSON.stringify([
         recencyOf(item, now),
         NEATNESS[item.rule_id],
+        RULE_PRIORITY[item.rule_id],
         item.weight,
         plan.score,
         plan.steps.map((step) => ({ order: step.order, minutes: step.minutes })),

@@ -1,0 +1,45 @@
+{
+  "call_id": "pc-007",
+  "at": "2026-12-26T14:59:00Z",
+  "step": "documents.search",
+  "method": "POST",
+  "path": "/indexes/krampus/namespaces/y2024/documents/search",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {
+    "namespace": "y2024",
+    "query": "N3 mg-mg-mg/krampus Add scheduler skeleton",
+    "score_by": [
+      "text",
+      "embed"
+    ],
+    "fusion": "rrf",
+    "top_k": 5,
+    "filter": {
+      "repo": {
+        "$eq": "mg-mg-mg/krampus"
+      }
+    }
+  },
+  "http_status": 200,
+  "latency_ms": 1,
+  "response_digest": {
+    "match_count": 2,
+    "top": [
+      {
+        "_id": "e5125c7ff3062d0d",
+        "_score": 0.405
+      },
+      {
+        "_id": "882dacd66612c4a6",
+        "_score": 0.302
+      }
+    ]
+  },
+  "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-007-documents-search.json",
+  "attempts": 1,
+  "retries": 0,
+  "failure_kind": "ok",
+  "redacted": true,
+  "response_preview": "{\"matches\":[{\"_id\":\"e5125c7ff3062d0d\",\"_score\":0.405,\"fields\":{\"title\":\"scheduler retry (TODO)\",\"repo\":\"mg-mg-mg/krampus\",\"year\":2024,\"rule_id\":\"N3\",\"evidence_url\":\"https://github.com/mg-mg-mg/krampus/commit/aa11bb22cc33dd44ee55ff66aa77bb88cc99dd00\",\"anchor_path\":\"src/sched.ts\"}},{\"_id\":\"882dacd66612c4a6\",\"_score\":0.302,\"fields\":{\"title\":\"retry the scheduler\",\"repo\":\"mg-mg-mg/krampus\",\"year\":2024,\"rule_id\":\"N1\",\"evidence_url\":\"https://github.com/mg-mg-mg/krampus/pull/17\",\"anchor_path\":null}}],\"usage\":{\"read_units\":1}}"
+}

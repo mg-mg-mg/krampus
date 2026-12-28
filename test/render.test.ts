@@ -69,7 +69,7 @@ test("forgive, undo, forgive renders the saved timeline in time order", async ()
   const hash = first.entry.before_hash.replace(/^sha256:/, "");
   expect(undoRow).toContain(`receipt hash back to ${hash.slice(0, 12)}…${hash.slice(-4)} (identical to pre-forgive)`);
   const rows = (page: string) => Array.from(page.matchAll(/class="fgrow[^"]*" (data-[^>]+)>/g), (m) => m[1]);
-  const restore = `data-checkpoint="${first.checkpointId}"`;
+  const restore = `data-checkpoint="${first.checkpointId}-undo"`;
   expect(rows(html)).toEqual(['data-forgive="fg-001"', restore, 'data-forgive="fg-002"']);
   const restoreEvent = second.ledger.checkpoints.find((c) => c.kind === "undo-forgive");
   if (!restoreEvent) throw Error("missing restore");
@@ -77,11 +77,42 @@ test("forgive, undo, forgive renders the saved timeline in time order", async ()
   expect(rows(renderControlRoom(second.ledger))[0]).toBe(restore);
 });
 
-test("page stays self-contained and within the size and secret limits", () => {
+test("P5 shows the latest run and folds earlier runs into HISTORY (not graded); TOC and P4 honesty are present", async () => {
+  const id = "n:mg-mg-mg/krampus:pr:42";
+  const htmlFirst = renderControlRoom(ledger);
+  expect(htmlFirst).toContain('class="toc"');
+  expect(htmlFirst).toContain("What am I looking at?");
+  expect(htmlFirst).toContain('href="#p1"');
+  expect(htmlFirst).toContain("--muted:#8a8a96");
+  expect(htmlFirst).toContain("RECONSTRUCTED PAST YEARS.");
+  expect(htmlFirst).toContain("FLAGGED IN 3 YEARS (2024–2026)");
+  expect(htmlFirst).toContain('data-reconstructed="true"');
+  expect(htmlFirst).toContain("LATEST RUN run-20261226-2359");
+  expect(htmlFirst).toContain("17 calls (graded by SV6)");
+  expect(htmlFirst).not.toContain("HISTORY (not graded)");
+  // TOP EVIDENCE links now name the repo and the rule instead of a bare [PR #42 ↗].
+  expect(htmlFirst).toMatch(/class="topev"><a [^>]*>mg-mg-mg\/krampus — Rule N1/);
+  // rule summary first, detailed lists folded.
+  expect(htmlFirst).toMatch(/<span class="sumchip"><b>1<\/b> open PRs \(N1\)<\/span>/);
+  expect(htmlFirst).toMatch(/<details class="p3sec"><summary>NAUGHTY \(4\)/);
+
+  const bundle = mockBundle(root, { startSequence: ledger.pinecone_calls.length });
+  const forgiven = await forgiveItem(bundle.forgiveRuntime, id);
+  const htmlForgiven = renderControlRoom(forgiven.ledger);
+  expect(htmlForgiven).toContain("LATEST RUN " + forgiven.ledger.run.id);
+  expect(htmlForgiven).toContain("1 call (graded by SV6)");
+  expect(htmlForgiven).toContain("HISTORY (not graded) — 17 calls from earlier runs");
+  // the forgive run's own call (pc-018) is the only graded row; the 17 audit calls are history.
+  expect(htmlForgiven).toMatch(/LATEST RUN[^]*?data-call="pc-018"[^]*?HISTORY \(not graded\)/);
+});
+
+test("the updated page stays self-contained and within the size and secret limits", () => {
   const html = renderControlRoom(ledger);
   expect(html).not.toMatch(/<(script|link|img|iframe)\b|@import|url\(\s*["']?https?:/i);
-  for (const match of html.matchAll(/href="([^"]*)"/g))
-    expect(match[1]).toMatch(/^(https:\/\/github\.com\/|evidence\/)/);
+  for (const match of html.matchAll(/href="([^"]*)"/g)) {
+    const href = match[1] ?? "";
+    expect(/^(https:\/\/github\.com\/|evidence\/|#p[1-8]$)/.test(href), `unexpected href ${href}`).toBe(true);
+  }
   expect(Buffer.byteLength(html)).toBeLessThanOrEqual(150 * 1024);
   expect(html).not.toMatch(/api-key|authorization|PINECONE_API_KEY|conn_/i);
 });

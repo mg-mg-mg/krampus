@@ -1,0 +1,19 @@
+{
+  "call_id": "pc-001",
+  "at": "2026-12-26T14:59:00Z",
+  "step": "indexes.list",
+  "method": "GET",
+  "path": "/indexes",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {},
+  "http_status": 200,
+  "latency_ms": 0,
+  "response_digest": {},
+  "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-001-indexes-list.json",
+  "attempts": 1,
+  "retries": 0,
+  "failure_kind": "ok",
+  "redacted": true,
+  "response_preview": "{\"indexes\":[]}"
+}

@@ -1,6 +1,7 @@
 // Live GitHub audit snapshot through the GitHub OAuth connector on the Sprites gateway.
-// Public activity only: /user, owned repos, pulls, issues and commits since 2023.
-// Used in sprite mode; MOCK=1 swaps this for fixtures/mock-github.json.
+// Public repositories only: /user/repos is requested with visibility=public and every returned
+// entry must carry private === false. Private repositories never reach the ledger, the HTML or
+// the evidence bundle. Used in sprite mode; MOCK=1 swaps this for fixtures/mock-github.json.
 
 import type { GhCommit, GhForbidden, GhIssue, GhPull, GhRepo, GitHubSnapshot } from "./types.ts";
 import type { GitHubGatewayClient } from "./gateway-transport.ts";
@@ -24,6 +25,39 @@ export interface GitHubCollectOptions {
   maxRepos?: number;
   maxPages?: number;
   now?: () => Date;
+}
+
+/** Cap on repositories whose pulls/issues/commits are fetched (repo-level rules still see every public repo). */
+export const REPO_CAP = 40;
+
+/**
+ * Anonymous (no token, no cookie) reachability check for a public GitHub permalink.
+ * HEADs the github.com page itself, follows same-host redirects (a moved PR → its issue), and
+ * treats a redirect to the login page as not public (403). Private repos answer 404 to anonymous
+ * requests, so SV1 measures what a judge actually sees without auth.
+ */
+export async function checkPublicLink(url: string, fetchImpl: typeof fetch = fetch): Promise<number> {
+  if (!url.startsWith("https://github.com/")) return 404;
+  let current = url;
+  try {
+    for (let hop = 0; hop < 4; hop += 1) {
+      const response = await fetchImpl(current, {
+        method: "HEAD",
+        redirect: "manual",
+        headers: { "User-Agent": "krampus-audit" },
+        signal: AbortSignal.timeout(15_000),
+      });
+      if (response.status < 300 || response.status >= 400) return response.status;
+      const location = response.headers.get("location");
+      if (location === null) return response.status;
+      const target = new URL(location, current);
+      if (target.hostname !== "github.com" || target.pathname.startsWith("/login")) return 403;
+      current = target.toString();
+    }
+    return 302;
+  } catch {
+    return 0;
+  }
 }
 
 type Json = Record<string, unknown>;
@@ -101,7 +135,7 @@ export async function collectGitHubSnapshot(
   client: GitHubGatewayClient,
   options: GitHubCollectOptions,
 ): Promise<GitHubSnapshot> {
-  const maxRepos = options.maxRepos ?? 40;
+  const maxRepos = options.maxRepos ?? REPO_CAP;
   const maxPages = options.maxPages ?? 2;
   const forbidden: GhForbidden[] = [];
   const warnings: string[] = [];
@@ -162,11 +196,14 @@ export async function collectGitHubSnapshot(
 
   const repos: GhRepo[] = [];
   const listing = { repo: "user/repos", url: "/user/repos" };
-  for (const entry of await pages("/user/repos?type=owner&sort=pushed", listing, maxPages)) {
+  // C1: ask GitHub for public repositories only…
+  for (const entry of await pages("/user/repos?type=owner&sort=pushed&visibility=public", listing, maxPages)) {
     const record = asObject(entry);
     const fullName = str(record?.full_name);
     const url = str(record?.html_url);
     if (record === null || fullName === null || url === null) continue;
+    // …and double-check every entry: anything not explicitly private === false is dropped.
+    if (record.private !== false) continue;
     repos.push({
       repo: fullName,
       url,
@@ -281,6 +318,7 @@ export async function collectGitHubSnapshot(
     warnings,
     fetched_at: (options.now ?? (() => new Date()))().toISOString(),
     user: { login },
+    repo_scope: { returned: repos.length, audited: selected.length, cap: maxRepos },
     repos,
     pulls,
     issues,

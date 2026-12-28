@@ -13,7 +13,49 @@ import type {
 import { jaccard, titleTokens } from "./text.ts";
 
 export const KEYWORD_JACCARD_MIN = 0.5;
+/** Cosine-scale threshold for `_score` results without RRF clauses (mock gateway and vector fallback are in [0, 1]). */
 export const SCORE_MIN = 0.6;
+/** RRF fusion constant: score(d) = Σ 1 / (RRF_K + rank) over the text and embed clauses. */
+export const RRF_K = 60;
+/** Maximum of a two-clause RRF score (rank 1 in both clauses): 2 / (60 + 1) ≈ 0.03279. */
+export const RRF_MAX_SCORE = 2 / (RRF_K + 1);
+/** Normalised RRF threshold: Σ 1/(RRF_K + rank) / RRF_MAX_SCORE ≥ 0.90 (a live 2026-10 search carries `_clauses`). */
+export const RRF_SCORE_MIN = 0.9;
+
+export interface ScoreReading {
+  /** Score normalised to its own scale: 1.0 is the top of the RRF maximum or a perfect cosine match. */
+  normalized: number;
+  scale: "rrf" | "cosine";
+  meetsThreshold: boolean;
+  detail: string;
+}
+
+/**
+ * Reads a search match's fused score. Live documents/search returns `_clauses` (one rank per scoring
+ * clause, fused with RRF); mock and vector-fallback results carry a cosine-range `_score` only.
+ * The old anchor compared the raw RRF `_score` (max 0.03279) with 0.60, so it could never fire.
+ */
+export function readScore(match: SearchMatch): ScoreReading {
+  const clauses = match.clauses ?? [];
+  if (clauses.length > 0) {
+    const sum = clauses.reduce((total, clause) => total + 1 / (RRF_K + clause.rank), 0);
+    const normalized = sum / RRF_MAX_SCORE;
+    return {
+      normalized,
+      scale: "rrf",
+      meetsThreshold: normalized >= RRF_SCORE_MIN,
+      detail:
+        `RRF ${match._score} = ${(normalized * 100).toFixed(0)}% of the 2-clause maximum ` +
+        `(ranks ${clauses.map((clause) => clause.rank).join("+")})`,
+    };
+  }
+  return {
+    normalized: match._score,
+    scale: "cosine",
+    meetsThreshold: match._score >= SCORE_MIN,
+    detail: `score ${match._score} (cosine scale)`,
+  };
+}
 
 export interface YearSearchOutcome {
   namespace: string;
@@ -48,7 +90,7 @@ function anchorFor(
   if (itemPath !== null && fields.anchor_path === itemPath) return "same_repo_file";
   if (fields.rule_id === item.rule_id) {
     if (jaccard(itemTokens, titleTokens(fields.title ?? "")) >= KEYWORD_JACCARD_MIN) return "same_repo_keyword";
-    if (match._score >= SCORE_MIN) return "same_repo_score";
+    if (readScore(match).meetsThreshold) return "same_repo_score";
   }
   return null;
 }
@@ -57,7 +99,7 @@ function anchorFor(
  * Adopts at most one match per past namespace:
  *  A same_repo_file    — anchor_path equals this item's anchor path
  *  B same_repo_keyword — same rule_id and normalized title-token Jaccard >= 0.50
- *  C same_repo_score   — same rule_id and _score >= 0.60
+ *  C same_repo_score   — same rule_id and a top-of-scale score: normalised RRF >= 0.90, or cosine >= 0.60
  * Everything not adopted lands in `considered` with the reason (the falsifiable part of ×N).
  */
 export function evaluateRepeat(item: LedgerItem, outcomes: YearSearchOutcome[], auditYear: number): RepeatResult {
@@ -125,8 +167,8 @@ export function evaluateRepeat(item: LedgerItem, outcomes: YearSearchOutcome[], 
         best_score: top._score,
         outcome: "rejected_weak",
         reason:
-          `best match ${top._id} scored ${top._score.toFixed(2)} with ${ruleNote} and title overlap ${overlap.toFixed(2)} — ` +
-          "no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)",
+          `best match ${top._id} ${readScore(top).detail} with ${ruleNote} and title overlap ${overlap.toFixed(2)} — ` +
+          "no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score: RRF ≥ 0.90 of the 2-clause max / cosine ≥ 0.60)",
       });
       continue;
     }

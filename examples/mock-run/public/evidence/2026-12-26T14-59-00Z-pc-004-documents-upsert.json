@@ -1,0 +1,25 @@
+{
+  "call_id": "pc-004",
+  "at": "2026-12-26T14:59:00Z",
+  "step": "documents.upsert",
+  "method": "POST",
+  "path": "/indexes/krampus/namespaces/y2025/documents/upsert",
+  "gateway": "http://sprite.internal/v1/gateway/pinecone/<connection_id>",
+  "api_version": "2026-10",
+  "request_digest": {
+    "namespace": "y2025",
+    "documents": 2
+  },
+  "http_status": 202,
+  "latency_ms": 0,
+  "response_digest": {
+    "upserted_count": 2,
+    "embed_total_tokens": 101
+  },
+  "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-004-documents-upsert.json",
+  "attempts": 1,
+  "retries": 0,
+  "failure_kind": "ok",
+  "redacted": true,
+  "response_preview": "{\"upserted_count\":2,\"usage\":{\"embed_total_tokens\":101}}"
+}

@@ -51,6 +51,10 @@ export interface Ledger {
 
 export interface RunLog {
   adapters?: AdapterStatus[];
+  /** Call ids recorded by this run — SV6 and P5 grade only these; older calls are history. */
+  call_ids?: string[];
+  /** Live repository scope: public repos returned vs the activity-fetch cap. */
+  repo_scope?: { returned: number; audited: number; cap: number };
   id: string;
   trigger: "automation" | "manual" | "forgive";
   sprite: string;
@@ -209,6 +213,8 @@ export interface ForgivenessEntry {
 }
 
 export interface ResurrectionPlan {
+  /** "archive" when the item is 2+ years past its rule's line (archiving is the sane plan). */
+  kind?: "revive" | "archive";
   item_id: string;
   score: number;
   score_formula: string;
@@ -248,6 +254,8 @@ export interface DocumentSearchRequest {
 export interface SearchMatch {
   _id: string;
   _score: number;
+  /** Raw RRF clause ranks from the live 2026-10 response (`_clauses`), when present. */
+  clauses?: { rank: number; score: number }[];
   fields: {
     title?: string;
     repo?: string;
@@ -336,6 +344,8 @@ export interface GitHubSnapshot {
   issues: GhIssue[];
   commits: GhCommit[];
   forbidden: GhForbidden[];
+  /** Set by the live GitHub adapter: repos returned and the activity-fetch cap. */
+  repo_scope?: { returned: number; audited: number; cap: number };
   warnings?: string[];
   /** Mock link checker only: evidence url -> HTTP status. Missing means 200. */
   link_status?: Record<string, number>;

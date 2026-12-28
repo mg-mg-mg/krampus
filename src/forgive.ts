@@ -67,6 +67,18 @@ function refreshSelfGrade(ledger: Ledger, now: Date, evidenceDir: string): strin
   return renderControlRoom(ledger);
 }
 
+/** An undo record gets its own checkpoint id: `<base>-undo` (then -undo-2, …) so P6 never repeats an id. */
+function uniqueUndoCheckpointId(base: string, checkpoints: Checkpoint[]): string {
+  const taken = new Set(checkpoints.map((entry) => entry.checkpoint_id));
+  const candidate = `${base}-undo`;
+  if (!taken.has(candidate)) return candidate;
+  for (let suffix = 2; suffix < 100; suffix += 1) {
+    const next = `${base}-undo-${suffix}`;
+    if (!taken.has(next)) return next;
+  }
+  return `${base}-undo-${Date.now()}`;
+}
+
 export async function forgiveItem(runtime: ForgiveRuntime, itemId: string): Promise<ForgiveResult> {
   const paths = krampusPaths(runtime.root);
   const ledger = readLedgerFile(paths);
@@ -139,6 +151,8 @@ export async function forgiveItem(runtime: ForgiveRuntime, itemId: string): Prom
       { name: "render", ms: 0, ok: true },
     ],
     next_run_at: ledger.run.next_run_at,
+    call_ids: [call.call_id],
+    ...(ledger.run.repo_scope === undefined ? {} : { repo_scope: ledger.run.repo_scope }),
   };
 
   if (runtime.adapterStatus) ledger.run.adapters = runtime.adapterStatus();
@@ -217,18 +231,19 @@ export async function undoForgive(runtime: ForgiveRuntime, checkpointId: string)
     checkpoints: current.checkpoints,
   };
   const undoEntry: Checkpoint = {
-    checkpoint_id: checkpointId,
+    checkpoint_id: uniqueUndoCheckpointId(checkpointId, current.checkpoints),
     at: now.toISOString(),
     kind: "undo-forgive",
     ledger_version_before: current.ledger_version,
     ledger_sha256_before: shaBefore,
     ledger_version_after: restored.ledger_version,
     ledger_sha256_after: ledgerContentSha256(restored),
-    restorable_by: `krampus undo forgive ${checkpointId}`,
+    restorable_by: `snapshot info — undo record for ${checkpointId}`,
   };
   restored.checkpoints = [...current.checkpoints, undoEntry];
 
-  const html = renderControlRoom(restored);
+  // Recompute the self-grade on the restored ledger (SV6 grades the restored run's own calls).
+  const html = refreshSelfGrade(restored, now, paths.evidenceDir);
   writeLedgerFile(paths, restored);
   const htmlPath = writeHtmlFile(paths, html);
   copyEvidenceToPublic(paths);

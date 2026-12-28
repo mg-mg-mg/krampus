@@ -1,13 +1,13 @@
 {
   "schema": "krampus.ledger.v3",
   "ledger_version": 2,
-  "generated_at": "2026-12-26T12:54:00.246Z",
+  "generated_at": "2026-12-26T14:59:00.000Z",
   "run": {
-    "id": "run-20261226-2154",
+    "id": "run-20261226-2359",
     "trigger": "forgive",
     "sprite": "mock-local",
-    "started_at": "2026-12-26T12:54:00.246Z",
-    "finished_at": "2026-12-26T12:54:00.246Z",
+    "started_at": "2026-12-26T14:59:00.000Z",
+    "finished_at": "2026-12-26T14:59:00.000Z",
     "duration_ms": 0,
     "steps": [
       {
@@ -26,7 +26,10 @@
         "ok": true
       }
     ],
-    "next_run_at": "2026-12-26T14:59:00.000Z",
+    "next_run_at": "2026-12-27T14:59:00.000Z",
+    "call_ids": [
+      "pc-019"
+    ],
     "adapters": [
       {
         "provider": "github",
@@ -59,7 +62,7 @@
   },
   "receipt": {
     "id": "receipt-2026-12-26",
-    "issued_at": "2026-12-26T12:54:00.246Z",
+    "issued_at": "2026-12-26T14:59:00.000Z",
     "hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
     "counts": {
       "naughty": 3,
@@ -111,7 +114,7 @@
         "passed": true
       },
       "verdict_reason": "Commit 9c8d1f2 carries a TODO in src/sched.ts:118 — still open after 63 days (Rule N3).",
-      "weight": 0.32,
+      "weight": 0.586,
       "repeat": {
         "count": 2,
         "years": [
@@ -143,14 +146,14 @@
             "best_doc_id": "f922d1d7bdc7f404",
             "best_score": 0.4,
             "outcome": "rejected_weak",
-            "reason": "best match f922d1d7bdc7f404 scored 0.40 with rule N1 ≠ N3 and title overlap 0.50 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+            "reason": "best match f922d1d7bdc7f404 score 0.4 (cosine scale) with rule N1 ≠ N3 and title overlap 0.50 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score: RRF ≥ 0.90 of the 2-clause max / cosine ≥ 0.60)"
           }
         ]
       },
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -179,7 +182,7 @@
         "passed": true
       },
       "verdict_reason": "Issue #18 has had no activity for 41 days — 11 days past the 30-day line (Rule N2).",
-      "weight": 0.33,
+      "weight": 0.682,
       "repeat": {
         "count": 1,
         "years": [
@@ -200,21 +203,21 @@
             "best_doc_id": "882dacd66612c4a6",
             "best_score": 0.141,
             "outcome": "rejected_weak",
-            "reason": "best match 882dacd66612c4a6 scored 0.14 with rule N1 ≠ N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+            "reason": "best match 882dacd66612c4a6 score 0.141 (cosine scale) with rule N1 ≠ N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score: RRF ≥ 0.90 of the 2-clause max / cosine ≥ 0.60)"
           },
           {
             "namespace": "y2025",
             "best_doc_id": "63618760556a3734",
             "best_score": 0.212,
             "outcome": "rejected_weak",
-            "reason": "best match 63618760556a3734 scored 0.21 with same rule N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score ≥ 0.60)"
+            "reason": "best match 63618760556a3734 score 0.212 (cosine scale) with same rule N2 and title overlap 0.00 — no anchor (need same file, same rule + overlap ≥ 0.50, or same rule + score: RRF ≥ 0.90 of the 2-clause max / cosine ≥ 0.60)"
           }
         ]
       },
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -243,7 +246,7 @@
         "passed": true
       },
       "verdict_reason": "Open PR #42 has waited 54 days for review — 47 days past the 7-day line (Rule N1).",
-      "weight": 0.47,
+      "weight": 0.818,
       "repeat": {
         "count": 3,
         "years": [
@@ -284,12 +287,12 @@
       },
       "status": "forgiven",
       "forgiven": {
-        "at": "2026-12-26T12:54:00.246Z",
-        "checkpoint_id": "cp-20261226-125400-2",
+        "at": "2026-12-26T14:59:00.000Z",
+        "checkpoint_id": "cp-20261226-145900-2",
         "count": 1
       },
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -319,7 +322,7 @@
         "passed": true
       },
       "verdict_reason": "mg-mg-mg/tiny-tools has not been pushed to in 104 days — 14 days past the 90-day line (Rule N4).",
-      "weight": 0.19,
+      "weight": 0.316,
       "repeat": {
         "count": 1,
         "years": [
@@ -354,7 +357,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -399,7 +402,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -442,7 +445,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -483,7 +486,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     },
@@ -525,7 +528,7 @@
       "status": "open",
       "forgiven": null,
       "evidence_verified": {
-        "checked_at": "2026-12-26T12:54:00.021Z",
+        "checked_at": "2026-12-26T14:59:00.000Z",
         "http_status": 200
       }
     }
@@ -542,7 +545,7 @@
       "code": "fork_repo",
       "rule_id": "X05",
       "reason": "Fork — Rule N4 excludes forks on purpose.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:commit:77aa10b",
@@ -555,7 +558,7 @@
       "code": "generated_or_vendored",
       "rule_id": "X11",
       "reason": "TODO in node_modules/left-pad/index.js — generated text, not a promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:commit:88bb20c",
@@ -568,7 +571,7 @@
       "code": "no_permalink",
       "rule_id": "X12",
       "reason": "No permalink to cite → no receipt. Never a verdict without a link.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:12",
@@ -581,7 +584,7 @@
       "code": "closed_by_author",
       "rule_id": "X03",
       "reason": "Issue #12 was closed by its author the same day.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:20",
@@ -594,7 +597,7 @@
       "code": "below_threshold",
       "rule_id": "X08",
       "reason": "Open issue has been idle for 4 days — under the 30-day line (Rule N2).",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:21",
@@ -607,7 +610,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-10-01 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:22",
@@ -620,7 +623,7 @@
       "code": "bot_authored",
       "rule_id": "X04",
       "reason": "Opened by dependabot[bot] — not your promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:issue:9",
@@ -633,7 +636,7 @@
       "code": "closed_duplicate",
       "rule_id": "X02",
       "reason": "Issue #9 was closed as a duplicate of #4 on 2026-02-03.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:12",
@@ -646,7 +649,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-12-28 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:17",
@@ -659,7 +662,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2024-11-10 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:31",
@@ -672,7 +675,7 @@
       "code": "window_outside",
       "rule_id": "X09",
       "reason": "Created on 2025-11-20 — outside the 2026 audit window.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:40",
@@ -685,7 +688,7 @@
       "code": "bot_authored",
       "rule_id": "X04",
       "reason": "Opened by dependabot[bot] — not your promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:41",
@@ -698,7 +701,7 @@
       "code": "closed_wontfix",
       "rule_id": "X01",
       "reason": "PR #41 was closed as not planned on 2026-03-02 — a decision, not a broken promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:42",
@@ -711,7 +714,7 @@
       "code": "already_forgiven",
       "rule_id": "X10",
       "reason": "Forgiven on 2026-12-26 — see the forgive log, not the Naughty list.",
-      "decided_at": "2026-12-26T12:54:00.246Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:45",
@@ -724,7 +727,7 @@
       "code": "below_threshold",
       "rule_id": "X08",
       "reason": "Open PR is 3 days old — under the 7-day line (Rule N1).",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:46",
@@ -737,7 +740,7 @@
       "code": "draft_pr",
       "rule_id": "X13",
       "reason": "Draft PR — still work in progress, not yet a promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/krampus:pr:48",
@@ -750,7 +753,7 @@
       "code": "closed_by_author",
       "rule_id": "X03",
       "reason": "PR #48 was closed by its author on 2026-10-10 — a decision, not a broken promise.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/old-archive:repo:repo",
@@ -763,7 +766,7 @@
       "code": "archived_repo",
       "rule_id": "X06",
       "reason": "Repository archived on 2026-05-01 — a deliberate decision.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     },
     {
       "id": "x:mg-mg-mg/secret-thing:repo:forbidden-https://github.com/mg-mg-mg/secret-thing",
@@ -776,39 +779,40 @@
       "code": "private_or_forbidden",
       "rule_id": "X07",
       "reason": "Not visible through the GitHub connector (403). Not counted.",
-      "decided_at": "2026-12-26T12:54:00.018Z"
+      "decided_at": "2026-12-26T14:59:00.000Z"
     }
   ],
   "forgiveness_log": [
     {
       "id": "fg-001",
       "item_id": "n:mg-mg-mg/krampus:pr:42",
-      "at": "2026-12-26T12:54:00.131Z",
+      "at": "2026-12-26T14:59:00.000Z",
       "ledger_version_before": 1,
       "ledger_version_after": 2,
       "before_hash": "sha256:6b7589d4cec49d2409a5ea7e19183cf72748503fd95f4b5a239bdc92c0328776",
       "after_hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
-      "checkpoint_id": "cp-20261226-125400",
+      "checkpoint_id": "cp-20261226-145900",
       "pinecone_call_id": "pc-018",
       "note": "Forgiven · status \"forgiven\" upserted to y2026 · forgiven_count 1"
     },
     {
       "id": "fg-002",
       "item_id": "n:mg-mg-mg/krampus:pr:42",
-      "at": "2026-12-26T12:54:00.246Z",
+      "at": "2026-12-26T14:59:00.000Z",
       "ledger_version_before": 1,
       "ledger_version_after": 2,
       "before_hash": "sha256:6b7589d4cec49d2409a5ea7e19183cf72748503fd95f4b5a239bdc92c0328776",
       "after_hash": "sha256:ce63afe5bea8fde44c5fa37e11ab6c6b9a77366eb8114f0f54d016aa01b28fc6",
-      "checkpoint_id": "cp-20261226-125400-2",
+      "checkpoint_id": "cp-20261226-145900-2",
       "pinecone_call_id": "pc-019",
       "note": "Forgiven · status \"forgiven\" upserted to y2026 · forgiven_count 1"
     }
   ],
   "resurrection": {
+    "kind": "revive",
     "item_id": "n:mg-mg-mg/krampus:pr:42",
-    "score": 0.47,
-    "score_formula": "weight = 0.4·recency(0.00) + 0.4·neatness(0.80) + 0.2·(repeat.count/4 = 3/4) = 0.470",
+    "score": 0.818,
+    "score_formula": "weight = priority(1.000) × [0.4·recency(0.871) + 0.4·neatness(0.80) + 0.2·(repeat.count/4 = 3/4)] = 0.818",
     "why": "Flagged again: 2024 receipt 882dacd66612c4a6 (score 0.482), 2025 receipt f922d1d7bdc7f404 (score 0.643) — a REPEAT OFFENDER ×3 that has waited 54 days in mg-mg-mg/krampus.",
     "cited_doc_ids": [
       "882dacd66612c4a6",
@@ -836,18 +840,18 @@
     ],
     "issue_draft": {
       "title": "Resurrect: Add retry to the scheduler",
-      "body": "Rule N1: state=open AND age_days>=7\nEvidence: https://github.com/mg-mg-mg/krampus/pull/42\nWaited 54 days in mg-mg-mg/krampus.\n\nRepeat history:\n- 2024: https://github.com/mg-mg-mg/krampus/pull/17 (doc 882dacd66612c4a6, score 0.482, anchor same_repo_keyword)\n- 2025: https://github.com/mg-mg-mg/krampus/pull/31 (doc f922d1d7bdc7f404, score 0.643, anchor same_repo_keyword)\n\nPlan (3 × 30 min):\n1. Re-open the thread — Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment.\n2. Land the smallest slice — Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it.\n3. Close the loop — Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit.\n\nDraft only — Krampus does not open issues for you.",
+      "body": "Rule N1: state=open AND age_days>=7\nEvidence: https://github.com/mg-mg-mg/krampus/pull/42\nWaited 54 days in mg-mg-mg/krampus.\n\nRepeat history:\n- 2024: https://github.com/mg-mg-mg/krampus/pull/17 (doc 882dacd66612c4a6, score 0.482, anchor same_repo_keyword)\n- 2025: https://github.com/mg-mg-mg/krampus/pull/31 (doc f922d1d7bdc7f404, score 0.643, anchor same_repo_keyword)\n\nPlan (3 × 30 min) — revive plan:\n1. Re-open the thread — Read PR #42 (54 days old, 47 days past the 7-day line) and write the one blocking question as a comment.\n2. Land the smallest slice — Cut the patch down to one reviewable slice in mg-mg-mg/krampus and push a test that proves it.\n3. Close the loop — Ask for review, cite the 2024 and 2025 receipts (REPEAT OFFENDER ×3), and merge or close it before the next nightly audit.\n\nDraft only — Krampus does not open issues for you.",
       "created": false
     }
   },
   "self_verification": {
-    "computed_at": "2026-12-26T12:54:00.246Z",
+    "computed_at": "2026-12-26T14:59:00.000Z",
     "checks": [
       {
         "id": "SV1",
         "name": "evidence_link_survival",
-        "method": "GET each item's evidence URL through the GitHub connector; 200/206/301/302 counts as reachable",
-        "threshold": "reachable / items >= 0.95",
+        "method": "anonymous HEAD on each item's evidence URL (github.com, without auth — no token, no cookie); 200/206/301/302 counts as reachable",
+        "threshold": "public reachable / items >= 0.95",
         "passed": true,
         "detail": "Evidence links: 8/8 reachable (100%)",
         "numerator": 8,
@@ -894,12 +898,12 @@
       {
         "id": "SV6",
         "name": "pinecone_calls_captured",
-        "method": "every gateway call is HTTP 2xx with an evidence_file on disk, and the run has ≥ 1 upsert and ≥ 1 search",
-        "threshold": "2xx calls with evidence / all calls == all",
+        "method": "this run's gateway calls (the forgive upsert) are HTTP 2xx with an evidence_file on disk; earlier runs are history, not graded",
+        "threshold": "2xx calls with evidence / this-run calls == all (≥ 1 upsert)",
         "passed": true,
-        "detail": "Pinecone gateway: 19/19 calls captured (HTTP 2xx)",
-        "numerator": 19,
-        "denominator": 19
+        "detail": "Pinecone gateway: 1/1 calls captured (HTTP 2xx, this run)",
+        "numerator": 1,
+        "denominator": 1
       },
       {
         "id": "SV7",
@@ -907,9 +911,8 @@
         "method": "scan ledger JSON + rendered HTML for credential-shaped strings (key headers, auth headers, env key names, connection ids)",
         "threshold": "secret pattern hits == 0",
         "passed": true,
-        "detail": "Secrets in output: 0",
-        "numerator": 0,
-        "denominator": 0
+        "detail": "Secrets found: 0",
+        "numerator": 0
       },
       {
         "id": "SV8",
@@ -917,9 +920,9 @@
         "method": "extract numeric tokens from verdict_reason + resurrection copy and require each one to exist in the item's ledger facts",
         "threshold": "numbers outside the ledger == 0",
         "passed": true,
-        "detail": "Copy vs ledger: 0 numbers outside the ledger (69 tokens checked)",
+        "detail": "Copy vs ledger: 0 numbers outside the ledger (70 tokens checked)",
         "numerator": 0,
-        "denominator": 69
+        "denominator": 70
       }
     ],
     "passed": 8,
@@ -929,7 +932,7 @@
   "pinecone_calls": [
     {
       "call_id": "pc-001",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "indexes.list",
       "method": "GET",
       "path": "/indexes",
@@ -939,14 +942,14 @@
       "http_status": 200,
       "latency_ms": 0,
       "response_digest": {},
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-001-indexes-list.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-001-indexes-list.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-002",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "indexes.create",
       "method": "POST",
       "path": "/indexes",
@@ -956,14 +959,14 @@
       "http_status": 201,
       "latency_ms": 0,
       "response_digest": {},
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-002-indexes-create.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-002-indexes-create.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-003",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/upsert",
@@ -974,19 +977,19 @@
         "documents": 2
       },
       "http_status": 202,
-      "latency_ms": 0,
+      "latency_ms": 2,
       "response_digest": {
         "upserted_count": 2,
         "embed_total_tokens": 113
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-003-documents-upsert.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-003-documents-upsert.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-004",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/upsert",
@@ -1002,14 +1005,14 @@
         "upserted_count": 2,
         "embed_total_tokens": 101
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-004-documents-upsert.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-004-documents-upsert.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-005",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.upsert",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -1025,14 +1028,14 @@
         "upserted_count": 8,
         "embed_total_tokens": 412
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-005-documents-upsert.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-005-documents-upsert.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-006",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1059,14 +1062,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-006-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-006-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-007",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1102,14 +1105,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-007-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-007-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-008",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1145,14 +1148,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-008-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-008-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-009",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1179,14 +1182,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-009-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-009-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-010",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1222,14 +1225,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-010-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-010-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-011",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1265,14 +1268,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-011-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-011-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-012",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1299,14 +1302,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-012-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-012-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-013",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1342,14 +1345,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-013-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-013-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-014",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1385,14 +1388,14 @@
           }
         ]
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-014-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-014-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-015",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2023/documents/search",
@@ -1419,14 +1422,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-015-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-015-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-016",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2024/documents/search",
@@ -1453,14 +1456,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-016-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-016-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-017",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.search",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2025/documents/search",
@@ -1487,14 +1490,14 @@
         "match_count": 0,
         "top": []
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-017-documents-search.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-017-documents-search.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-018",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.upsert.forgive",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -1510,14 +1513,14 @@
         "upserted_count": 1,
         "embed_total_tokens": 54
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-018-documents-upsert-forgive.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-018-documents-upsert-forgive.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
     },
     {
       "call_id": "pc-019",
-      "at": "2026-12-26T12:54:00Z",
+      "at": "2026-12-26T14:59:00Z",
       "step": "documents.upsert.forgive",
       "method": "POST",
       "path": "/indexes/krampus/namespaces/y2026/documents/upsert",
@@ -1533,7 +1536,7 @@
         "upserted_count": 1,
         "embed_total_tokens": 54
       },
-      "evidence_file": "evidence/2026-12-26T12-54-00Z-pc-019-documents-upsert-forgive.json",
+      "evidence_file": "evidence/2026-12-26T14-59-00Z-pc-019-documents-upsert-forgive.json",
       "attempts": 1,
       "retries": 0,
       "failure_kind": "ok"
@@ -1541,34 +1544,34 @@
   ],
   "checkpoints": [
     {
-      "checkpoint_id": "cp-20261226-125400",
-      "at": "2026-12-26T12:54:00.131Z",
+      "checkpoint_id": "cp-20261226-145900",
+      "at": "2026-12-26T14:59:00.000Z",
       "kind": "pre-forgive",
       "ledger_version_before": 1,
-      "ledger_sha256_before": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
+      "ledger_sha256_before": "e7b8d9906018146d5ec19cdae7bbef20a26dfe8c56e2ae6ab31a7f6eed4d7625",
       "ledger_version_after": 2,
-      "ledger_sha256_after": "3128179188f1de538dc2862ef3eb7103f7c075944e025cbcf2de3a32ff61ad55",
-      "restorable_by": "krampus undo forgive cp-20261226-125400"
+      "ledger_sha256_after": "f147bbd28b014cba3c4bd0ac510885526d6b3c681fad84751e62ae5840001e34",
+      "restorable_by": "krampus undo forgive cp-20261226-145900"
     },
     {
-      "checkpoint_id": "cp-20261226-125400",
-      "at": "2026-12-26T12:54:00.196Z",
+      "checkpoint_id": "cp-20261226-145900-undo",
+      "at": "2026-12-26T14:59:00.000Z",
       "kind": "undo-forgive",
       "ledger_version_before": 2,
-      "ledger_sha256_before": "3128179188f1de538dc2862ef3eb7103f7c075944e025cbcf2de3a32ff61ad55",
+      "ledger_sha256_before": "f147bbd28b014cba3c4bd0ac510885526d6b3c681fad84751e62ae5840001e34",
       "ledger_version_after": 1,
-      "ledger_sha256_after": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
-      "restorable_by": "krampus undo forgive cp-20261226-125400"
+      "ledger_sha256_after": "e7b8d9906018146d5ec19cdae7bbef20a26dfe8c56e2ae6ab31a7f6eed4d7625",
+      "restorable_by": "snapshot info — undo record for cp-20261226-145900"
     },
     {
-      "checkpoint_id": "cp-20261226-125400-2",
-      "at": "2026-12-26T12:54:00.246Z",
+      "checkpoint_id": "cp-20261226-145900-2",
+      "at": "2026-12-26T14:59:00.000Z",
       "kind": "pre-forgive",
       "ledger_version_before": 1,
-      "ledger_sha256_before": "ff292e8ee608b7477142fe28a606fc74532ea109d4a1ac4eb1ee897c585dd135",
+      "ledger_sha256_before": "e7b8d9906018146d5ec19cdae7bbef20a26dfe8c56e2ae6ab31a7f6eed4d7625",
       "ledger_version_after": 2,
-      "ledger_sha256_after": "2c20ce05248372228ddd6b4691622bcf737aa0ee5b2cac3f84c65acd8c036b07",
-      "restorable_by": "krampus undo forgive cp-20261226-125400-2"
+      "ledger_sha256_after": "b26deeb2f50f872ec660410d14b5345defabfc63deb45d17b53aceb4476006bd",
+      "restorable_by": "krampus undo forgive cp-20261226-145900-2"
     }
   ]
 }

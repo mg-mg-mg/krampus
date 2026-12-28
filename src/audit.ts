@@ -272,7 +272,9 @@ export async function runAudit(runtime: AuditRuntime, options: AuditOptions): Pr
     duration_ms: Math.max(0, finished.getTime() - started.getTime()),
     steps,
     next_run_at: nextNightlyRun(started),
+    call_ids: runtime.recorder.calls.map((call) => call.call_id),
   };
+  if (snapshot.repo_scope !== undefined) runLog.repo_scope = snapshot.repo_scope;
 
   if (runtime.adapterStatus) runLog.adapters = runtime.adapterStatus();
   for (const adapter of runLog.adapters ?? []) {

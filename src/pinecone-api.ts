@@ -85,7 +85,19 @@ export function parseSearchMatches(json: unknown): SearchMatch[] {
     if (typeof fieldsSource.anchor_path === "string" || fieldsSource.anchor_path === null) {
       fields.anchor_path = fieldsSource.anchor_path;
     }
-    matches.push({ _id: id, _score: score, fields });
+    // RRF fusion details: clause ranks let the repeat matcher normalise the fused score.
+    const clausesRaw = record._clauses;
+    const clauses: { rank: number; score: number }[] = [];
+    if (Array.isArray(clausesRaw)) {
+      for (const clauseEntry of clausesRaw) {
+        const clause = asRecord(clauseEntry);
+        if (clause === null) continue;
+        if (typeof clause.rank === "number" && typeof clause.score === "number") {
+          clauses.push({ rank: clause.rank, score: clause.score });
+        }
+      }
+    }
+    matches.push(clauses.length > 0 ? { _id: id, _score: score, clauses, fields } : { _id: id, _score: score, fields });
   }
   return matches;
 }

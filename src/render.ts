@@ -2,9 +2,10 @@
 // 8 panels (P1..P8) per docs/control-room-spec.md §2 + the Ugliest Sweater visual tokens:
 // soot CRT, phosphor, ivory receipt paper, ember rubber stamp, brass tinsel. No external requests.
 
-import type { ExcludedCandidate, Ledger, LedgerItem, PineconeCall, RepeatMatch } from "./types.ts";
+import type { ExcludedCandidate, Ledger, LedgerItem, PineconeCall, RepeatMatch, RuleId } from "./types.ts";
 import { RULE_LABEL } from "./rules.ts";
 import { buildSearchRequest } from "./repeat.ts";
+import { historyCalls, runCalls } from "./self-grade.ts";
 import { kstDate, kstStamp, kstTime } from "./time.ts";
 
 export { kstDate, kstStamp, kstTime } from "./time.ts";
@@ -83,9 +84,29 @@ function isMock(ledger: Ledger): boolean {
   return ledger.run.sprite === "mock-local";
 }
 
+/** [2023, 2024, 2025, 2026] -> "2023–2026"; gaps are kept: [2023, 2025] -> "2023, 2025". */
+function yearsRange(years: number[]): string {
+  const sorted = [...new Set(years)].sort((left, right) => left - right);
+  if (sorted.length === 0) return "—";
+  const parts: string[] = [];
+  let start = sorted[0] ?? 0;
+  let previous = start;
+  for (const year of sorted.slice(1)) {
+    if (year === previous + 1) {
+      previous = year;
+      continue;
+    }
+    parts.push(start === previous ? String(start) : `${start}–${previous}`);
+    start = year;
+    previous = year;
+  }
+  parts.push(start === previous ? String(start) : `${start}–${previous}`);
+  return parts.join(", ");
+}
+
 /** The CSS: Ugliest Sweater palette (docs/ugliest-sweater-visual-guide.md) — values used verbatim. */
 const CSS = `
-:root{--soot:#0B0B0F;--coal:#17171E;--phosphor:#39FF7A;--ivory:#F4ECD8;--ink:#1B1A17;--ember:#FF3B30;--brass:#FFC53D;--frost:#7FE3FF;--muted:#6b6b75;--line:#2a2a33;--font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace}
+:root{--soot:#0B0B0F;--coal:#17171E;--phosphor:#39FF7A;--ivory:#F4ECD8;--ink:#1B1A17;--ember:#FF3B30;--brass:#FFC53D;--frost:#7FE3FF;--muted:#8a8a96;--line:#2a2a33;--font-mono:ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono","Courier New",monospace}
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
 body{background:var(--soot);color:var(--ivory);font-family:var(--font-mono);font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}
@@ -208,6 +229,23 @@ pre{background:#000;color:var(--ivory);padding:10px;overflow-x:auto;font-size:12
 .plan .step b{color:var(--phosphor)}
 .cmd{overflow-wrap:anywhere;background:#000;color:var(--ivory);padding:10px;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
 .p8links{display:flex;flex-wrap:wrap;gap:12px;font-size:13px}
+.look{border-left:3px solid var(--brass);background:#101016;padding:8px 12px;margin:10px 0 0;font-size:13px}
+.look h2{font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin:0 0 4px;color:var(--brass)}
+.look ol{margin:0;padding-left:20px}
+.look li{margin:2px 0}
+.toc{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;background:var(--soot);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 4px;margin:8px 0 0;font-size:12px}
+.toc a{color:var(--ivory);text-decoration:none;border:1px solid var(--line);border-radius:3px;padding:2px 7px;background:#101016}
+.toc a:hover,.toc a:focus-visible{border-color:var(--phosphor);color:var(--phosphor)}
+.topev{margin:2px 0}
+.p3sum{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 10px}
+.sumchip{border:1px solid var(--line);background:#101016;padding:4px 9px;font-size:12.5px}
+.sumchip b{color:var(--brass)}
+details.p3sec{margin-top:8px}
+details.p3sec>summary{font-weight:700;font-size:14px}
+.recon{border-left:3px solid var(--brass);background:#101016;padding:6px 10px;margin:0 0 8px;font-size:13px;color:var(--ivory);overflow-wrap:anywhere}
+.runhead{font-size:13.5px;margin:10px 0 2px}
+details.p5hist{margin-top:12px}
+details.p5hist>summary{font-weight:700}
 .foot{margin:18px 0 0;padding:14px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
 @media (max-width:760px){
   .wrap{padding:0 10px}
@@ -277,10 +315,11 @@ function renderReceipt(ledger: Ledger): string {
   const topLinks = receipt.top_evidence
     .map((id) => {
       const item = ledger.items.find((candidate) => candidate.id === id);
-      if (item === undefined) return `<span>[${esc(id)}]</span>`;
-      return githubLink(item.evidence.url, itemLinkLabel(item), `evidence for ${itemRef(item)}`);
+      if (item === undefined) return `<div class="topev"><span>[${esc(id)}]</span></div>`;
+      const label = `${item.repo} — ${RULE_LABEL[item.rule_id]}`;
+      return `<div class="topev">${githubLink(item.evidence.url, label, `evidence for ${itemRef(item)}`)} <span class="age">${esc(itemRef(item))} · ${esc(item.title)}</span></div>`;
     })
-    .join(" ");
+    .join("");
 
   return `<section class="panel receipt" id="p1" aria-labelledby="p1-title">
   <h2 id="p1-title"><span class="pno">P1</span> OFFICIAL COAL RECEIPT</h2>
@@ -303,10 +342,11 @@ function renderReceipt(ledger: Ledger): string {
     </div>
   </div>
   <div class="perf"></div>
-  <div class="kv">TOP EVIDENCE ${topLinks}</div>
+  <div class="kv"><b>TOP EVIDENCE</b></div>
+  ${topLinks}
   <div class="meter-row"><span>NAUGHTY-O-METER</span><span class="meter" role="img" aria-label="${receipt.counts.naughty} naughty of ${candidates} candidates"><i style="width:${meterPct}%"></i></span><span>${receipt.counts.naughty}/${candidates}</span></div>
   <div class="barcode"></div>
-  <div class="micro">NO REFUNDS · NO EXCUSES · ISSUED 23:59 KST · ${esc(receipt.id)}${receipt.counts.forgiven > 0 ? ` · FORGIVEN ${receipt.counts.forgiven} (REVERSIBLE)` : ""}</div>
+  <div class="micro">NO REFUNDS · NO EXCUSES · ISSUED ${esc(kstStamp(receipt.issued_at))} · ${esc(receipt.id)}${receipt.counts.forgiven > 0 ? ` · FORGIVEN ${receipt.counts.forgiven} (REVERSIBLE)` : ""}</div>
 </section>`;
 }
 
@@ -335,7 +375,7 @@ function renderSelfGrade(ledger: Ledger): string {
   <h2 id="p2-title"><span class="pno">P2</span> SELF-GRADE</h2>
   <div class="p2top">
     <p class="headline ${pass ? "pass" : "fail"}">${esc(sv.headline)}</p>
-    ${pass ? `<span class="stamp sm">SELF-GRADE ${sv.passed}/${sv.total} PASS</span>` : `<span class="stamp sm fail">SELF-GRADE ${sv.passed}/${sv.total} — FAIL</span>`}
+    ${pass ? `<span class="stamp sm">${sv.passed}/${sv.total} PASS</span>` : `<span class="stamp sm fail">${sv.passed}/${sv.total} — FAIL</span>`}
   </div>
   <div class="chips">${chips}</div>
   <details><summary>How each check is measured</summary><ul>${detailRows}</ul></details>
@@ -393,20 +433,46 @@ function renderExcludedRow(entry: ExcludedCandidate): string {
   </div>`;
 }
 
+function ruleSummaryChip(label: string, count: number): string {
+  return `<span class="sumchip"><b>${count}</b> ${esc(label)}</span>`;
+}
+
+function ruleCount(items: LedgerItem[], ruleId: RuleId): number {
+  return items.filter((item) => item.kind === "naughty" && item.status === "open" && item.rule_id === ruleId).length;
+}
+
 function renderLedgerPanel(ledger: Ledger): string {
   const naughty = ledger.items
     .filter((item) => item.kind === "naughty" && item.status === "open")
     .sort(itemSortForLedger);
   const nice = ledger.items.filter((item) => item.kind === "nice").sort((a, b) => (a.id < b.id ? -1 : 1));
   const forgivenCount = ledger.items.filter((item) => item.status === "forgiven").length;
+  const summary = [
+    ruleSummaryChip("open PRs (N1)", ruleCount(ledger.items, "N1")),
+    ruleSummaryChip("stale issues (N2)", ruleCount(ledger.items, "N2")),
+    ruleSummaryChip("TODO commits (N3)", ruleCount(ledger.items, "N3")),
+    ruleSummaryChip("dormant repos (N4)", ruleCount(ledger.items, "N4")),
+    ruleSummaryChip("nice (kept promises)", nice.length),
+    ruleSummaryChip("excluded (with reason)", ledger.excluded.length),
+  ].join("");
+  const scope = ledger.run.repo_scope;
+  const scopeLine =
+    scope === undefined
+      ? "Scope: up to 40 most-recently-pushed public repositories (cap 40). Private repositories are excluded at the source (visibility=public + repo.private === false)."
+      : `Scope: ${scope.returned} public repositories returned; PRs, issues and commits fetched for the ${scope.audited} most recently pushed (cap ${scope.cap}). Private repositories are excluded at the source (visibility=public + repo.private === false).`;
   return `<section class="panel scan" id="p3" aria-labelledby="p3-title">
   <h2 id="p3-title"><span class="pno">P3</span> JUDGMENT LEDGER — every candidate, and why</h2>
-  <h3>NAUGHTY (${naughty.length})</h3>
+  <div class="p3sum">${summary}</div>
+  <p class="legend">${esc(scopeLine)}</p>
+  <details class="p3sec"><summary>NAUGHTY (${naughty.length}) — open receipts</summary>
   ${naughty.length === 0 ? `<p class="legend">No open naughty items.</p>` : naughty.map(renderItemRow).join("\n")}
-  <h3>NICE (${nice.length})</h3>
+  </details>
+  <details class="p3sec"><summary>NICE (${nice.length}) — kept promises</summary>
   ${nice.length === 0 ? `<p class="legend">No nice items.</p>` : nice.map(renderItemRow).join("\n")}
-  <h3>EXCLUDED — NOT A BROKEN PROMISE (${ledger.excluded.length})</h3>
+  </details>
+  <details class="p3sec"><summary>EXCLUDED — NOT A BROKEN PROMISE (${ledger.excluded.length})</summary>
   ${ledger.excluded.length === 0 ? `<p class="legend">No exclusions recorded.</p>` : ledger.excluded.map(renderExcludedRow).join("\n")}
+  </details>
   <p class="legend">Forgiven items stay in the ledger (${forgivenCount} forgiven) and are listed as excluded X10 already_forgiven.</p>
 </section>`;
 }
@@ -422,8 +488,9 @@ function renderYearCards(item: LedgerItem, auditYear: number): string {
     const namespace = `y${year}`;
     const match: RepeatMatch | undefined = item.repeat.matches.find((entry) => entry.namespace === namespace);
     if (match !== undefined) {
-      cards.push(`<div class="ycard adopted" data-year="${year}" data-state="adopted">
-        <div class="yname">${esc(namespace)} ✓ ${esc(match.anchor)}</div>
+      const past = year !== auditYear;
+      cards.push(`<div class="ycard adopted" data-year="${year}" data-state="adopted"${past ? ` data-reconstructed="true"` : ""}>
+        <div class="yname">${esc(namespace)} ✓ ${esc(match.anchor)}${past ? " · reconstructed" : ""}</div>
         <div class="ymeta">doc ${esc(match.doc_id)} · "${esc(match.title)}"</div>
         <div class="ymeta">score ${match.score} · call ${esc(match.call_id)} · ${githubLink(match.evidence_url, "[evidence ↗]")}</div>
       </div>`);
@@ -431,8 +498,8 @@ function renderYearCards(item: LedgerItem, auditYear: number): string {
     }
     const considered = item.repeat.considered.find((entry) => entry.namespace === namespace);
     if (considered !== undefined) {
-      cards.push(`<div class="ycard rejected" data-year="${year}" data-state="rejected">
-        <div class="yname">${esc(namespace)} ✗ ${esc(considered.outcome)}</div>
+      cards.push(`<div class="ycard rejected" data-year="${year}" data-state="rejected"${year !== auditYear ? ` data-reconstructed="true"` : ""}>
+        <div class="yname">${esc(namespace)} ✗ ${esc(considered.outcome)}${year !== auditYear ? " · reconstructed" : ""}</div>
         <div class="ymeta">${esc(considered.reason)}</div>
       </div>`);
       continue;
@@ -455,15 +522,16 @@ function renderDocket(ledger: Ledger, auditYear: number): string {
   const dockets = naughty
     .map(
       (item) => `<div class="docket" data-item="${esc(item.id)}" data-count="${item.repeat.count}">
-    <div class="dhead"><span class="xbadge">×${item.repeat.count}</span>${esc(item.repo)} · "${esc(item.title)}" · ${esc(itemRef(item))}</div>
+    <div class="dhead"><span class="xbadge">FLAGGED IN ${item.repeat.count} YEAR${item.repeat.count === 1 ? "" : "S"} (${esc(yearsRange(item.repeat.years))})</span>${esc(item.repo)} · "${esc(item.title)}" · ${esc(itemRef(item))}</div>
     <div class="years">${renderYearCards(item, auditYear)}</div>
   </div>`,
     )
     .join("\n");
   return `<section class="panel" id="p4" aria-labelledby="p4-title">
   <h2 id="p4-title"><span class="pno">P4</span> REPEAT OFFENDER DOCKET</h2>
+  <p class="recon"><b>RECONSTRUCTED PAST YEARS.</b> 2023–2025 receipts are rebuilt from today's GitHub snapshot as of 31 December of each year — they are not stored receipts from earlier runs. Only <b>N4 (dormant repo)</b> repeats this way: a repository already dormant on each past 31 December.</p>
   ${dockets}
-  <p class="legend">Same repo + same rule + anchor = counted. No anchor = not counted. CONSIDERED, NOT COUNTED is shown for every rejected year.</p>
+  <p class="legend">Same repo + same rule + anchor = counted. No anchor = not counted. Past-year cards are reconstructed (as of 31 Dec of that year), not stored runs. CONSIDERED, NOT COUNTED is shown for every rejected year.</p>
 </section>`;
 }
 
@@ -494,13 +562,8 @@ function responseSummary(call: PineconeCall): string {
   return parts.length === 0 ? "—" : parts.join(" · ");
 }
 
-function renderEvidence(ledger: Ledger): string {
-  const calls = ledger.pinecone_calls;
-  const apiVersion = calls.at(0)?.api_version ?? "2026-10";
-  const gateway = calls.at(0)?.gateway ?? "http://sprite.internal/v1/gateway/pinecone/<connection_id>";
-  const fallback = calls.some((call) => call.step === "vectors.upsert" || call.step === "vectors.query");
-  const mock = isMock(ledger);
-  const rows = calls
+function callRows(calls: PineconeCall[]): string {
+  return calls
     .map((call) => {
       const ok = call.http_status >= 200 && call.http_status < 300;
       const digestName = call.evidence_file.replace(/^evidence\//, "");
@@ -518,19 +581,32 @@ function renderEvidence(ledger: Ledger): string {
     </div>`;
     })
     .join("\n");
+}
+
+function renderEvidence(ledger: Ledger): string {
+  const calls = ledger.pinecone_calls;
+  // P5 shows the latest run by default; earlier runs fold away as history (not graded by SV6).
+  const current = runCalls(ledger);
+  const history = historyCalls(ledger);
+  const apiVersion = calls.at(0)?.api_version ?? "2026-10";
+  const gateway = calls.at(0)?.gateway ?? "http://sprite.internal/v1/gateway/pinecone/<connection_id>";
+  const fallback = calls.some((call) => call.step === "vectors.upsert" || call.step === "vectors.query");
+  const mock = isMock(ledger);
   return `<section class="panel scan" id="p5" aria-labelledby="p5-title">
   <h2 id="p5-title"><span class="pno">P5</span> PINECONE EVIDENCE — every gateway call, captured</h2>
   <p class="banner">via ${esc(gateway)} · X-Pinecone-Api-Version: ${esc(apiVersion)} · no API key in the Sprite</p>
   ${fallback ? `<p class="banner warn">transport: vector-fallback — the documents API was blocked by the connector; Repeat Offender used vectors/upsert + query.</p>` : ""}
   ${mock ? `<p class="banner mock">mock gateway — local fixtures, no network call</p>` : ""}
-  ${calls.length === 0 ? `<p class="legend">No gateway calls recorded.</p>` : rows}
+  <p class="runhead"><b>LATEST RUN ${esc(ledger.run.id)}</b> — ${current.length} call${current.length === 1 ? "" : "s"} (graded by SV6)</p>
+  ${current.length === 0 ? `<p class="legend">No gateway calls recorded for this run.</p>` : callRows(current)}
+  ${history.length === 0 ? "" : `<details class="p5hist"><summary>HISTORY (not graded) — ${history.length} call${history.length === 1 ? "" : "s"} from earlier runs</summary>\n${callRows(history)}\n</details>`}
 </section>`;
 }
 
 function renderNightShift(ledger: Ledger): string {
   const run = ledger.run;
   const trigger =
-    run.trigger === "automation" ? "Sprites automation" : run.trigger === "forgive" ? "forgive" : "manual run";
+    run.trigger === "automation" ? "Sprites automation" : run.trigger === "forgive" ? "forgive" : "manual test trigger";
   const preRun = ledger.checkpoints.find((entry) => entry.kind === "pre-run" && entry.at === run.started_at);
   const versionLine =
     preRun === undefined
@@ -549,7 +625,7 @@ function renderNightShift(ledger: Ledger): string {
       <div class="cid">${esc(entry.checkpoint_id)}</div>
       <div>kind ${esc(entry.kind)} · v${entry.ledger_version_before} → v${entry.ledger_version_after}</div>
       <div>sha256 ${esc(entry.ledger_sha256_before.slice(0, 12))}… → ${esc(entry.ledger_sha256_after.slice(0, 12))}…</div>
-      <div>restore: ${esc(entry.restorable_by)}</div>
+      <div>${entry.kind === "undo-forgive" ? "info" : "restore"}: ${esc(entry.restorable_by)}</div>
     </div>`,
     )
     .join("\n");
@@ -576,7 +652,8 @@ function renderForgiveAndResurrection(ledger: Ledger): string {
       const at = esc(kstStamp(entry.at));
       if ("kind" in entry) {
         const { ledger_sha256_before: before, ledger_sha256_after: after } = entry;
-        const forgiveness = ledger.forgiveness_log.find((item) => item.checkpoint_id === entry.checkpoint_id);
+        const baseCheckpoint = entry.checkpoint_id.replace(/-undo(-\d+)?$/, "");
+        const forgiveness = ledger.forgiveness_log.find((item) => item.checkpoint_id === baseCheckpoint);
         const receipt = forgiveness
           ? ` · receipt hash back to ${esc(shortHash(forgiveness.before_hash))} (identical to pre-forgive)`
           : "";
@@ -600,14 +677,21 @@ function renderForgiveAndResurrection(ledger: Ledger): string {
   } else {
     const item = ledger.items.find((candidate) => candidate.id === plan.item_id);
     const repo = item?.repo ?? plan.item_id.split(":")[1] ?? "";
+    const kind = plan.kind ?? "revive";
+    const planTitle = kind === "archive" ? "Archive plan" : "Resurrection plan";
+    const kindNote =
+      kind === "archive"
+        ? `<p class="banner">Archive plan: this item is two years or more past its rule's line, so the useful move is to archive it cleanly — not to revive it.</p>`
+        : "";
     const steps = plan.steps
       .map(
         (step) =>
           `<div class="step"><b>${step.order === 1 ? "1)" : step.order === 2 ? "2)" : "3)"} ${esc(step.title)} (${step.minutes} min)</b><div>${esc(step.detail)}</div></div>`,
       )
       .join("\n");
-    planHtml = `<div class="plan" id="resurrection" data-item="${esc(plan.item_id)}">
-      <h3>Resurrection plan · ${esc(repo)} · 3 × 30 min</h3>
+    planHtml = `<div class="plan" id="resurrection" data-item="${esc(plan.item_id)}" data-kind="${kind}">
+      <h3>${planTitle} · ${esc(repo)} · 3 × 30 min</h3>
+      ${kindNote}
       <p class="legend">${esc(plan.score_formula)}</p>
       <p>${esc(plan.why)}</p>
       ${steps}
@@ -627,7 +711,7 @@ function renderForgiveAndResurrection(ledger: Ledger): string {
   <p class="legend">Forgiving never erases the record: the REPEAT OFFENDER badge stays on the receipt.</p>
   ${forgiven > 0 ? `<p class="banner">CURRENT STATE: ${forgiven} forgiven · ledger v${ledger.ledger_version} · receipt hash ${esc(shortHash(ledger.receipt.hash))}</p>` : ""}
   ${log.length === 0 ? `<p class="legend">No forgiveness yet. Run <code>krampus forgive &lt;item_id&gt;</code>.</p>` : log}
-  <h3>One repo. Three 30-minute steps. Cited from last year's own receipts.</h3>
+  <h3>One repo. Three 30-minute steps. Cited from the reconstructed past-year receipts in Pinecone.</h3>
   ${planHtml}
 </section>`;
 }
@@ -674,6 +758,33 @@ $ ${esc(undoCmd)}</pre>
 </section>`;
 }
 
+function renderLook(): string {
+  return `<section class="look" aria-labelledby="look-title">
+  <h2 id="look-title">What am I looking at?</h2>
+  <ol>
+    <li>Krampus runs on a Fly.io Sprite and turns unfinished GitHub work into an Official Coal Receipt: one rule, one measurement, one evidence link per verdict.</li>
+    <li>Receipts are stored by year in Pinecone. A hybrid search finds the same repo flagged before and stamps it REPEAT OFFENDER.</li>
+    <li>Read P1 for the receipt, P2 for the measured self-grade, P3 for every verdict, P4 for past-year matches, P5 for Pinecone calls, P6 for checkpoints, P7 for forgive and the 30-minute plan, P8 to reproduce.</li>
+  </ol>
+</section>`;
+}
+
+function renderToc(): string {
+  const items: [string, string][] = [
+    ["p1", "P1 Receipt"],
+    ["p2", "P2 Self-grade"],
+    ["p3", "P3 Verdicts"],
+    ["p4", "P4 Repeat docket"],
+    ["p5", "P5 Pinecone calls"],
+    ["p6", "P6 Night shift"],
+    ["p7", "P7 Forgive + plan"],
+    ["p8", "P8 Reproduce"],
+  ];
+  return `<nav class="toc" aria-label="Control Room sections">${items
+    .map(([id, label]) => `<a href="#${id}">${label}</a>`)
+    .join("")}</nav>`;
+}
+
 export function renderControlRoom(ledger: Ledger): string {
   const issued = kstStamp(ledger.receipt.issued_at);
   const auditYear = Number(kstDate(ledger.receipt.issued_at).slice(0, 4));
@@ -686,6 +797,7 @@ export function renderControlRoom(ledger: Ledger): string {
       <p class="sub">RUN ${esc(ledger.run.id)} · LEDGER v${ledger.ledger_version} · ISSUED ${esc(issued)} <span data-utc="${esc(ledger.receipt.issued_at)}"></span></p>
     </div>
   </header>`;
+  const ticker = `OFFICIAL COAL RECEIPT · NIGHTLY AT 23:59 KST · LAST RUN ${kstStamp(ledger.run.started_at)} · NO APPEALS, ONLY EVIDENCE`;
 
   return `<!doctype html>
 <html lang="en">
@@ -696,11 +808,13 @@ export function renderControlRoom(ledger: Ledger): string {
 <style>${CSS}</style>
 </head>
 <body>
-<div class="ticker" aria-hidden="true"><span>OFFICIAL COAL RECEIPT · ISSUED EVERY NIGHT AT 23:59 KST · NO APPEALS, ONLY EVIDENCE · OFFICIAL COAL RECEIPT · ISSUED EVERY NIGHT AT 23:59 KST · NO APPEALS, ONLY EVIDENCE</span></div>
+<div class="ticker" aria-hidden="true"><span>${esc(ticker)} · ${esc(ticker)}</span></div>
 <div class="wrap">
 ${mock ? mockBar() : ""}
 <div class="lights" aria-hidden="true"><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i><i class="bulb"></i></div>
 ${header}
+${renderLook()}
+${renderToc()}
 <div class="tinsel" aria-hidden="true"></div>
 ${renderAdapters(ledger)}
 ${renderReceipt(ledger)}
@@ -718,7 +832,7 @@ ${renderNightShift(ledger)}
 ${renderForgiveAndResurrection(ledger)}
 <div class="tinsel" aria-hidden="true"></div>
 ${renderReproduce(ledger)}
-<footer class="foot">Krampus is a personal agent running on a Fly.io Sprite. Public GitHub data only. No API keys in the Sprite.</footer>
+<footer class="foot">Krampus is a personal agent running on a Fly.io Sprite. Public GitHub data only — private repositories are filtered out at the source (visibility=public, repo.private === false). No API keys in the Sprite.</footer>
 </div>
 </body>
 </html>

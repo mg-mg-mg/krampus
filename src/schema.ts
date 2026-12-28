@@ -178,6 +178,7 @@ const forgivenessEntrySchema = z.object({
 });
 
 const resurrectionSchema = z.object({
+  kind: z.enum(["revive", "archive"]).optional(),
   item_id: z.string(),
   score: z.number(),
   score_formula: z.string(),
@@ -215,6 +216,8 @@ export const ledgerSchema = z.object({
         }),
       )
       .optional(),
+    call_ids: z.array(z.string()).optional(),
+    repo_scope: z.object({ returned: z.number(), audited: z.number(), cap: z.number() }).optional(),
     id: z.string(),
     trigger: z.enum(["automation", "manual", "forgive"]),
     sprite: z.string(),

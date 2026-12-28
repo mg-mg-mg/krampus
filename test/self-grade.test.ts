@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { computeSelfVerification } from "../src/self-grade.ts";
 import { renderControlRoom } from "../src/render.ts";
 import { receiptHashOf } from "../src/canonical.ts";
+import { applyWeights, selectResurrection } from "../src/resurrection.ts";
 import { FIXED_NOW, auditMock, removeRoot, tempRoot } from "./helpers.ts";
 
 describe("self-grade SV1–SV8", () => {
@@ -21,8 +22,11 @@ describe("self-grade SV1–SV8", () => {
       expect(byId.get("SV3")?.passed).toBe(true);
       expect(byId.get("SV4")?.detail).toBe("Exclusions: 18/18 with a reason");
       expect(byId.get("SV5")?.detail).toContain("2/2 badge items backed");
-      expect(byId.get("SV6")?.detail).toBe("Pinecone gateway: 17/17 calls captured (HTTP 2xx)");
-      expect(byId.get("SV7")?.detail).toBe("Secrets in output: 0");
+      expect(byId.get("SV6")?.detail).toBe("Pinecone gateway: 17/17 calls captured (HTTP 2xx, this run)");
+      expect(byId.get("SV7")?.detail).toBe("Secrets found: 0");
+      expect(byId.get("SV1")?.method).toContain("without auth");
+      expect(byId.get("SV6")?.method).toContain("history, not graded");
+      expect(byId.get("SV7")?.denominator).toBeUndefined();
       expect(byId.get("SV8")?.passed).toBe(true);
       for (const check of sv.checks) {
         expect(check.method.length).toBeGreaterThan(0);
@@ -113,7 +117,7 @@ describe("self-grade SV1–SV8", () => {
       });
       const sv7 = sv.checks.find((check) => check.id === "SV7");
       expect(sv7?.passed).toBe(false);
-      expect(sv7?.detail).toBe("Secrets in output: 1");
+      expect(sv7?.detail).toBe("Secrets found: 1");
     } finally {
       removeRoot(root);
     }
@@ -135,7 +139,31 @@ describe("self-grade SV1–SV8", () => {
       });
       const sv6 = sv.checks.find((check) => check.id === "SV6");
       expect(sv6?.passed).toBe(false);
-      expect(sv6?.detail).toBe("Pinecone gateway: 16/17 calls captured (HTTP 2xx)");
+      expect(sv6?.detail).toBe("Pinecone gateway: 16/17 calls captured (HTTP 2xx, this run)");
+    } finally {
+      removeRoot(root);
+    }
+  });
+
+  test("SV6 grades only this run's calls: a bad call in history does not fail it, a bad call in this run does", async () => {
+    const root = tempRoot();
+    try {
+      const first = await auditMock(root);
+      const second = await auditMock(root, { startSequence: first.result.ledger.pinecone_calls.length });
+      const ledger = structuredClone(second.result.ledger);
+      const html = renderControlRoom(ledger);
+      const prior = ledger.pinecone_calls.find((call) => call.call_id === "pc-001");
+      const own = ledger.pinecone_calls.find((call) => call.call_id === "pc-018");
+      if (prior === undefined || own === undefined) throw new Error("missing calls");
+      prior.http_status = 500;
+      const sv = computeSelfVerification({ ledger, html, evidenceDir: join(root, "evidence"), now: FIXED_NOW });
+      const sv6 = sv.checks.find((check) => check.id === "SV6");
+      expect(sv6?.passed).toBe(true);
+      expect(sv6?.detail).toBe("Pinecone gateway: 16/16 calls captured (HTTP 2xx, this run)");
+      expect(sv6?.denominator).toBe(16);
+      own.http_status = 500;
+      const failed = computeSelfVerification({ ledger, html, evidenceDir: join(root, "evidence"), now: FIXED_NOW });
+      expect(failed.checks.find((check) => check.id === "SV6")?.passed).toBe(false);
     } finally {
       removeRoot(root);
     }
@@ -159,6 +187,37 @@ describe("self-grade SV1–SV8", () => {
       const sv4 = sv.checks.find((check) => check.id === "SV4");
       expect(sv4?.passed).toBe(false);
       expect(sv4?.detail).toBe("Exclusions: 17/18 with a reason");
+    } finally {
+      removeRoot(root);
+    }
+  });
+
+  test("SV8 passes on an archive plan with the new overdue/priority formula", async () => {
+    const root = tempRoot();
+    try {
+      const { result } = await auditMock(root);
+      const ledger = structuredClone(result.ledger);
+      const n4 = ledger.items.find((item) => item.id === "n:mg-mg-mg/tiny-tools:repo:repo");
+      const pr42 = ledger.items.find((item) => item.id === "n:mg-mg-mg/krampus:pr:42");
+      if (n4 === undefined || pr42 === undefined) throw new Error("missing fixture items");
+      n4.rule_check.observed.days_since_push = 3628;
+      n4.evidence.age_days = 3628;
+      n4.verdict_reason =
+        "mg-mg-mg/tiny-tools has not been pushed to in 3628 days — 3538 days past the 90-day line (Rule N4).";
+      n4.repeat = structuredClone(pr42.repeat);
+      for (const item of ledger.items) if (item.id !== n4.id) item.repeat.badge = false;
+      applyWeights(ledger.items, FIXED_NOW);
+      ledger.resurrection = selectResurrection(ledger.items, FIXED_NOW);
+      expect(ledger.resurrection?.kind).toBe("archive");
+      expect(ledger.resurrection?.score_formula).toContain("priority(0.550)");
+      const sv = computeSelfVerification({
+        ledger,
+        html: renderControlRoom(ledger),
+        evidenceDir: join(root, "evidence"),
+        now: FIXED_NOW,
+      });
+      const sv8 = sv.checks.find((check) => check.id === "SV8");
+      expect(sv8?.passed).toBe(true);
     } finally {
       removeRoot(root);
     }
@@ -203,12 +262,12 @@ describe("Control Room render", () => {
       expect(html).not.toMatch(/<img\b/i);
       expect(html).not.toMatch(/url\(\s*["']?https?:/i);
       expect(html).not.toMatch(/<iframe/i);
-      // Every href is either a github permalink, the repo URL, or a relative evidence digest.
+      // Every href is either a github permalink, the repo URL, an in-page panel anchor, or a relative evidence digest.
       for (const match of html.matchAll(/href="([^"]+)"/g)) {
         const href = match[1] ?? "";
-        expect(href.startsWith("https://github.com/") || href.startsWith("evidence/"), `unexpected href ${href}`).toBe(
-          true,
-        );
+        const allowed =
+          href.startsWith("https://github.com/") || href.startsWith("evidence/") || /^#p[1-8]$/.test(href);
+        expect(allowed, `unexpected href ${href}`).toBe(true);
       }
       expect(Buffer.byteLength(html, "utf8")).toBeLessThan(150 * 1024);
     } finally {

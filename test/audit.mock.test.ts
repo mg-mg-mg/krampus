@@ -42,7 +42,7 @@ describe("mock audit end to end", () => {
       expect(pr42?.repeat.years).toEqual([2024, 2025, 2026]);
       expect(pr42?.repeat.matches.map((match) => match.namespace)).toEqual(["y2024", "y2025"]);
       expect(pr42?.repeat.considered.map((entry) => entry.namespace)).toEqual(["y2023"]);
-      expect(pr42?.weight).toBe(0.47);
+      expect(pr42?.weight).toBe(0.818);
 
       // the N3 commit is a ×2 repeat offender backed by the same_repo_file anchor
       const commit = ledger.items.find((item) => item.id === "n:mg-mg-mg/krampus:commit:9c8d1f2");
