@@ -197,7 +197,7 @@ export async function collectGitHubSnapshot(
   const repos: GhRepo[] = [];
   const listing = { repo: "user/repos", url: "/user/repos" };
   // C1: ask GitHub for public repositories only…
-  for (const entry of await pages("/user/repos?type=owner&sort=pushed&visibility=public", listing, maxPages)) {
+  for (const entry of await pages("/user/repos?affiliation=owner&sort=pushed&visibility=public", listing, maxPages)) {
     const record = asObject(entry);
     const fullName = str(record?.full_name);
     const url = str(record?.html_url);

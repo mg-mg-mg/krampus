@@ -138,7 +138,7 @@ test("GitHub requests public repos only and drops any entry that is not explicit
   ];
   const { urls, collect } = github(user(), json(mixed), json([]), json([]), json([]));
   const snapshot = await collect();
-  expect(urls[1]).toBe(base + "/user/repos?type=owner&sort=pushed&visibility=public&per_page=100");
+  expect(urls[1]).toBe(base + "/user/repos?affiliation=owner&sort=pushed&visibility=public&per_page=100");
   expect(snapshot.repos.map((repo) => repo.repo)).toEqual(["me/pub"]);
   expect(snapshot.repo_scope).toEqual({ returned: 1, audited: 1, cap: 40 });
   expect(urls.join(" ")).not.toContain("me/secret");
@@ -149,7 +149,7 @@ test("GitHub uses the gateway for linked pages and respects page caps", async ()
   const page = () => json([], 200, { link: '<https://elsewhere.test/path>; rel="next"' });
   const { urls, collect } = github(user(), page(), page(), page());
   await collect(3);
-  const first = base + "/user/repos?type=owner&sort=pushed&visibility=public&per_page=100";
+  const first = base + "/user/repos?affiliation=owner&sort=pushed&visibility=public&per_page=100";
   expect(urls.slice(1)).toEqual([first, first + "&page=2", first + "&page=3"]);
   const repo = github(user(), json(repos.slice(0, 1)), page(), page(), page(), page(), page(), page());
   await repo.collect();
