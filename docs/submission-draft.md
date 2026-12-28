@@ -41,9 +41,9 @@ Replace the placeholders before posting. Keep `Live setup pending` out of the po
 
 ### X
 
-Santa checks his list twice. Krampus checks every year. My Hack-mas agent turns stale GitHub work into Official Coal Receipts: 54 naughty, 9 repeat offenders (REPEAT OFFENDER ×4), 8/8 self-grade — live on a Fly.io Sprite with Pinecone hybrid search. @flydotio [DEMO VIDEO] [REPO]
+Santa checks his list twice. Krampus checks every year: Official Coal Receipts for stale GitHub work — 54 naughty, 9 repeat offenders, REPEAT OFFENDER ×4, self-grade 8/8 on a Fly.io Sprite. https://http--krampus-1--default--mg-444.sprites.app/ https://github.com/mg-mg-mg/krampus https://youtu.be/XXXXXXXXXXX @flydotio
 
-(~270 characters including placeholders — recount after inserting the links.)
+(~271 X-weighted characters with the demo URL placeholder — recount before posting. The first link is the live public Control Room; the demo MP4 is attached at `docs/demo-90s-script.md` until uploaded.)
 
 ### Bluesky
 
@@ -62,6 +62,12 @@ Which unfinished project keeps coming back every year? For Hack-mas I built Kram
 Krampus compares this year's unfinished GitHub work with earlier receipts stored in Pinecone. I wanted to see why a match was rejected as much as why it counted — the docket shows each year's search call and score. The demo walks through the evidence and a reversible pardon. On the live Sprite run: 54 naughty, 9 repeat offenders, 8/8 self-grade. What would you count as the same unfinished task across two years?
 
 Built for Hack-mas with @flydotio. [DEMO VIDEO] [REPO]
+
+## Official submission form (checked 2026-12-28 17:50 KST — not submitted)
+
+- URL · https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform — “Hackmas: submit your agent”, linked from https://fly.io/hackmas/ (“How to submit” / `#hackmas-submit`). Due 11:59 PM Pacific, January 1; winners by January 7.
+- Fields · (1) Google account email (prefilled) · (2) Fly.io account email if different · (3) **What is your agent called?** \* · (4) **What does your agent do? A sentence or two is perfect.** \* · (5) **Which Sprites connector (or connectors) did you use?** \* · (6) Is there anything else you'd like the judges to know?
+- Answers to prepare: (3) `Krampus` · (4) the One-line pitch above · (5) `GitHub OAuth connector and Pinecone API-key connector (Sprites connectors)` · (6) code link `https://github.com/mg-mg-mg/krampus`, live Control Room `https://http--krampus-1--default--mg-444.sprites.app/`, demo video link, `SELF-GRADE 8/8 PASS` live run 2026-12-28.
 
 ## Submission checklist
 
@@ -92,6 +98,6 @@ Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and s
 
 ## Still unverified
 
-- Demo video is recorded (`docs/demo-90s-script.md`) but not yet uploaded — its public URL (YouTube/X) and the official submission form URL are still pending.
+- Demo video is recorded (`docs/demo-90s-script.md`) but not yet uploaded — its public URL (YouTube/X) is still pending. Official form URL confirmed (Google Form above); submission not sent.
 - ~~The live Control Room URL is authenticated~~ — **made public 2026-12-28 17:30 KST** (`url_settings.auth = public`); anonymous `curl` HTTP 200, no secrets/emails/connection IDs in the HTML.
 - Pinecone billing page not inspected (API key + index work; Starter plan is $0 by price page; no card was entered during this work).
