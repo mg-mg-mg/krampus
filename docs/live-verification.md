@@ -6,12 +6,15 @@
 (`MOCK=1`, `run.sprite = "mock-local"`, MOCK banner) never counts as live evidence.
 Before submission, run Krampus on Fly.io Sprites 2 with both GitHub OAuth and Pinecone BYOK.
 
-> **2026-12-28 19:00 KST — quarantine.** The 18:15 privacy review found that this first live ledger
+> **2026-12-28 19:00 KST — quarantine (resolved 20:01 KST).** The 18:15 privacy review found that this first live ledger
 > included private repositories (the adapter had no `visibility=public` filter). The Control Room was
-> locked again (`url_settings.auth = sprite`; anonymous `curl` → HTTP 302 to `sprites.dev/auth/sprite`),
-> and the private-exposing screenshots/video were removed from the repo. The code fixes are recorded
-> below and in the README; a public-only re-run is the next live step. Paths such as
-> `state/evidence/fly-20261228/` are the operator's local evidence bundle and are not committed.
+> locked (`url_settings.auth = sprite`; anonymous `curl` → HTTP 302 to `sprites.dev/auth/sprite`),
+> the private-exposing screenshots/video were removed from the repo, and the history was rewritten
+> with `git filter-repo` (19:52 KST: `docs/screenshots/live`, `docs/demo/krampus-demo.mp4` removed;
+> the private repository names and product name replaced; author kept; force-pushed `c269811` → `21ebb01`).
+> The **public-only re-run** at 19:54–20:01 KST replaced that ledger — see §5b — and the page is
+> public again (20:02 KST). Paths such as `state/evidence/fly-20261228/` are the operator's local
+> evidence bundle and are not committed.
 
 ## 2. Prerequisites (human steps, ~15 min)
 
@@ -140,6 +143,29 @@ Pinecone call log. Record sanitized GitHub request results from gateway diagnost
 > run's calls (`run.call_ids`) and earlier runs fold into P5 `HISTORY (not graded)`; `run.repo_scope`
 > records the 40-repo activity cap. These numbers (SV6 841/841 etc.) belong to the superseded ledger.
 
+## 5b. Public-only re-run — 2026-12-28 19:54–20:02 KST (current live state)
+
+Old runtime data (`ledger.json`, `public/`, `evidence/`, `checkpoints/`, `logs/`) was copied to
+`/home/sprite/backup-pre-public-20261228/` and removed, the Sprite checkout was reset to `21ebb01`
+(`origin/main` after the history rewrite), and `mg-mg-mg/alchemy-university` was made public (19:51 KST,
+anonymous HTTP 200). The day before, `mg-mg-mg/krampus-demo-sandbox` was created public with one
+`TODO` commit (`b39c2b7`). Then, inside Sprite `krampus-1`:
+
+| Step | Command / path | Result |
+|---|---|---|
+| audit | `./krampus audit --trigger automation --explain --verify --ledger /home/sprite/krampus/ledger.json` | sprite `krampus-1`, trigger `automation`, ledger v1 · 7/7 steps ok · `github: ok · oauth-connector · 134 requests · 0 retries · 0 failures` · `pinecone: ok · documents · 10 requests · 0 retries · 0 failures` · `repo_scope` returned 40 / audited 40 (cap 40) |
+| verdicts | ledger v1 (`run-20261228-1954`) | 2 naughty · 52 nice · 14 excluded · 0 forgiven · 1 repeat offender. Naughty: `n:mg-mg-mg/alchemy-university:repo:repo` (N4 — 1105 days since push, 1015 past the 90-day line) and `n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7` (N3 — `TODO: wire up the demo checklist`). **Private repositories: 0.** |
+| repeat | `pc-005`–`pc-010` hybrid searches (y2023, y2024, y2025 × 2 naughty items) | alchemy-university: y2023 `no_match` (created 2023-12-19) · y2024 ✓ `same_repo_keyword` doc `434f825f2a97a59c` score 0.032786883 (pc-006) · y2025 ✓ same doc (pc-007) → `FLAGGED IN 3 YEARS (2024–2026)` · **`REPEAT OFFENDER ×3`**. Sandbox: 0 past-year matches → `FLAGGED IN 1 YEAR (2026)`. |
+| grade | P2 | `SELF-GRADE 8/8 PASS` — SV1 54/54 anonymous links (100%) · SV2 0/2 · SV3 reproducible · SV4 14/14 · SV5 1/1 · SV6 10/10 · SV7 secrets 0 · SV8 0/224 |
+| plan | P7 | **archive plan** · `mg-mg-mg/alchemy-university` · 3 × 30 min · weight 0.160 = priority(0.550) × [0.4·recency(0.000) + 0.4·neatness(0.35) + 0.2·(3/4)] · issue draft (draft only) |
+| forgive | `./krampus forgive n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7 --ledger /home/sprite/krampus/ledger.json` | ✓ forgiven · ledger v1→v2 · `sha256:c7fbb209020fa…` → `sha256:8813b1c133579…` · checkpoint `cp-20261228-110105` (`pre-forgive`) · call `pc-011` (HTTP 202, y2026 upsert, 1 doc). Final counts: 1 naughty · 52 nice · 15 excluded · **1 FORGIVEN** · 1 repeat offender → page shows `FORGIVEN 1`, no undo record |
+| grade (after forgive) | ledger v2 | `SELF-GRADE 8/8 PASS` — SV4 15/15 · SV6 1/1 (this run's call only: pc-011) · SV1 54/54 · SV7 0 · SV8 0/224 |
+| scan | `public/index.html` (105,378 B) + `public/evidence/` 11 digests + `ledger.json` | 47 private repository names → 0 hits · retired product name 0 · emails 0 · `pcsk_` / `Bearer` / `ghp_` / `github_pat_` / JWT 0 · every `mg-mg-mg/*` reference is one of the 40 public repositories |
+| public switch | `PUT /v1/sprites/krampus-1` `{"url_settings":{"auth":"public"}}` | HTTP 200 · anonymous `curl` → **HTTP 200**, 105,378 B (sha256 `c1a02d7f…`, identical to the scanned snapshot) · `https://krampus-1-capeo.sprites.app/` → 200 same bytes · `/evidence/2026-12-28T10-55-45Z-pc-006-documents-search.json` → 200 |
+| screenshots | `docs/screenshots/live/` — 17 PNG | 1440×900 · 1280×800 · 390×844 · 360×800 + panel crops → no horizontal scroll, `REPEAT OFFENDER ×3`, `FORGIVEN 1`, `SELF-GRADE 8/8 PASS`, no MOCK banner |
+| demo video v2 | `docs/demo/krampus-demo.mp4` | 90.4 s · 1280×720 · H.264 high yuv420p · 25 fps · 5.0 MB · recorded from the public page (2026-12-28 20:01 KST state) |
+| cost | Sprites Free plan + Pinecone Starter | $0.00 (no card) |
+
 ## 6. Exit criteria (과락 ② satisfied)
 
 - [x] Fill every row from a real Sprite run. Confirm `krampus-1`, never `mock-local`, and no MOCK banner.
@@ -148,6 +174,7 @@ Pinecone call log. Record sanitized GitHub request results from gateway diagnost
 - [x] P2 shows `SELF-GRADE 8/8 PASS`. Document any failure, fix it and rerun. Retained non-2xx calls fail SV6 even when fallback succeeds.
   - First live run: 7/8 — SV5 failed with 0 repeat offenders (nothing to back; fresh namespaces). Rerun: same, because the live `2026-10` search response returns requested fields at the top level of each match and the parser only read nested `fields`/`metadata`, so every match was `rejected_other_repo`. Fixed in `parseSearchMatches` (+ regression test); third run: 8/8 PASS, SV5 9/9.
 - [x] Capture all four screenshots and register the automation.
+- [x] Public-only re-run (2026-12-28 19:54–20:01 KST, §5b): 2 naughty → `FORGIVEN 1`, `REPEAT OFFENDER ×3`, `SELF-GRADE 8/8 PASS`, private repositories 0, anonymous HTTP 200 after the 20:02 KST public switch. (The 17:00–17:14 KST run above is superseded.)
 
 **Unit tests, MOCK=1 runs and the local `scripts/e2e-mock.sh` do not satisfy this criterion.**
 

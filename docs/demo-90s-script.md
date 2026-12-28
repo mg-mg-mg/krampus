@@ -4,9 +4,10 @@
 90 s · 1920×1080 or 1440×900 screen capture plus terminal · optional voiceover · no music needed.  
 Use the **LIVE Sprite run** for the final recording. Keep `MOCK RUN — LOCAL FIXTURES` on screen throughout any `MOCK=1` shot, including terminal inserts.
 
-**Rendered** — v1 (90.5 s · 1280×720 · 4.2 MB, recorded 2026-12-28 17:45 KST) was **withdrawn** from the repo because it showed repository names from the quarantined live ledger. **v2 is pending** the public-only re-run: record from the locked-until-public Control Room once the ledger contains public repositories only, then check the new page (sticky TOC, P4 reconstructed notice, P5 latest run + HISTORY, `FLAGGED IN N YEARS` label).
-Chapters: 01 The Coal Receipt (0:00) · 02 Which Years Counted — And Why (0:15) · 03 Nightly Checkpoint → Search Result (0:40) · 04 Forgive → Undo (1:00) · 05 Three Half-Hour Steps (1:15).
-Captions C1–C5 as below; S4 shows the live forgive/undo output beside the P7 log rows (FORGIVEN fg-001 → UNDONE → FORGIVEN fg-002, identical hash).
+**Rendered** — **v2** ([`docs/demo/krampus-demo.mp4`](demo/krampus-demo.mp4) · 90.4 s · 1280×720 · H.264 high yuv420p · 25 fps · 5.0 MB · recorded 2026-12-28 20:09 KST from the public-only Control Room, page state of 20:01 KST). v1 (90.5 s) was withdrawn and removed from git history on 2026-12-28 because it showed repository names from the quarantined live ledger.
+Chapters: 01 The Coal Receipt (0:00) · 02 Which Years Counted — And Why (0:15) · 03 Nightly Checkpoint → Search Result (0:40) · 04 Forgive — One Command, Reversible (1:00) · 05 Three Half-Hour Steps (1:15).
+Captions C1–C5 as below. S4 shows the recorded forgive output (ledger v1 → v2, checkpoint `cp-20261228-110105`, call `pc-011`) in a compact terminal overlay above the caption band, beside the P7 FORGIVEN row (`fg-001`, `n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7`).
+Live v2 values: 1 naughty · 52 nice · 15 excluded · 1 forgiven · `REPEAT OFFENDER ×3` (`mg-mg-mg/alchemy-university`) · archive plan · `SELF-GRADE 8/8 PASS`.
 
 ## Shot list
 

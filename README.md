@@ -2,7 +2,9 @@
 
 **Santa checks his list twice. Krampus checks every year.**
 
-**Live** — [Control Room](https://http--krampus-1--default--mg-444.sprites.app/) (*authenticated / locked* since 2026-12-28 19:00 KST after the privacy review — see [Status](#status--what-is-verified-and-what-is-not-yet)) · **Code** — [mg-mg-mg/krampus](https://github.com/mg-mg-mg/krampus) · **Demo video (90 s)** — v2 in production (v1 withdrawn, see Status)
+**Live** — [Control Room](https://http--krampus-1--default--mg-444.sprites.app/) (public · anonymous HTTP 200, 2026-12-28 20:02 KST) · **Code** — [mg-mg-mg/krampus](https://github.com/mg-mg-mg/krampus) · **Demo video (90 s)** — [docs/demo/krampus-demo.mp4](docs/demo/krampus-demo.mp4)
+
+![Krampus Control Room — live run 2026-12-28 20:01 KST](docs/screenshots/live/live-control-room-1440x900.png)
 
 ![Official Coal Receipt — fixture run](docs/screenshots/coal-receipt-1440x900.png)
 
@@ -15,8 +17,8 @@ the rule and the measurement.
 Then it does the part no other year-end agent does: it **remembers**. Each receipt is stored in a
 [Pinecone](https://www.pinecone.io/) document index through a Sprites connector. On every run
 Krampus searches past-year receipts (hybrid search: BM25 text + embeddings, fused with RRF) and
-finds the promises you broke before — **REPEAT OFFENDER ×4** means the same repo was flagged in
-4 years (2023–2026). Past years are **reconstructed** from your GitHub timeline as of 31 December
+finds the promises you broke before — **REPEAT OFFENDER ×3** means the same repo was flagged in
+3 years (2024–2026; the live run below). Past years are **reconstructed** from your GitHub timeline as of 31 December
 of each year (not stored runs); the page says so on P4, and only N4 (dormant repo) repeats this way.
 The years it did **not** count are shown too, with the reason: an auditable, falsifiable verdict.
 
@@ -43,16 +45,18 @@ what was excluded and why, and a self-grade (`SV1`–`SV8`) computed from measur
 | Item | State on 2026-12-28 |
 |---|---|
 | Full pipeline on local fixtures (`MOCK=1`): audit → ledger → Pinecone documents/vectors → Repeat Offender → self-grade → Control Room → forgive → undo | ✅ runs, `bun test`: **112 pass**, typecheck + lint + fmt clean |
+| `alchemy-university` public | ✅ 2026-12-28 19:51 KST — made public via the GitHub settings UI after a content check; anonymous `curl -I https://github.com/mg-mg-mg/alchemy-university` → **HTTP 200** (the other old candidate repositories stayed private: anonymous 404) |
 | E2E mock · [`scripts/e2e-mock.sh`](scripts/e2e-mock.sh) | ✅ PASS · audit → verify → forgive → undo → forgive, same v2 receipt hash |
 | Adapter resilience and status | ✅ Tested locally · retries, partial snapshots, vector fallback, `run.adapters` strip and P5 evidence |
-| Docs | [Live verification](docs/live-verification.md) · [90-second demo script](docs/demo-90s-script.md) · [Submission draft](docs/submission-draft.md) |
+| Docs | [Live verification](docs/live-verification.md) · [90-second demo script](docs/demo-90s-script.md) · [Submission draft](docs/submission-draft.md) · [Demo video v2](docs/demo/krampus-demo.mp4) · [Live screenshots](docs/screenshots/live/) |
 | Example output committed | ✅ [`examples/mock-run/`](examples/mock-run) — regenerated 2026-12-28: `ledger.json` (forgive → undo → forgive), `public/index.html`, `evidence/`, `logs/otel.jsonl` |
-| **Live Sprite run (`krampus-1`) · Sprites connectors · real Pinecone index** | ⚠️ **2026-12-28 17:00–17:14 KST** — `krampus audit` in Sprite `krampus-1` (no MOCK banner): 54 naughty · 58 nice · 125 excluded · 9 repeat offenders · `REPEAT OFFENDER ×4` · `SELF-GRADE 8/8 PASS`. **Quarantined:** the pre-fix adapter had no `visibility=public` filter, so this ledger contained private repositories. The leaking artifacts were withdrawn from this repo; a public-only re-run is pending (see below). |
-| Live forgive → undo | ✅ 2026-12-28 — forgive bumped the ledger v1→v2 and moved the receipt hash; `undo forgive` restored v1 with the **identical** receipt hash. Item ids and repo names from that run are withheld while the ledger is quarantined. |
+| **Live Sprite run (`krampus-1`) · Sprites connectors · real Pinecone index — public-only re-run** | ✅ **2026-12-28 19:54–20:01 KST** — `krampus audit --trigger automation --explain --verify` on Sprite `krampus-1` (no MOCK banner): 2 naughty · 52 nice · 14 excluded · 1 repeat offender · `REPEAT OFFENDER ×3` (`mg-mg-mg/alchemy-university`) · archive plan · `SELF-GRADE 8/8 PASS` · SV1 54/54 anonymous links · **private repositories 0** · gateway cost $0.00. Then `krampus forgive n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7` → ledger v1→v2: 1 naughty · 52 nice · 15 excluded · **1 FORGIVEN** · 1 repeat offender · `SELF-GRADE 8/8 PASS` (the state the live page shows). |
+| Live forgive | ✅ 2026-12-28 20:01 KST — `krampus forgive n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7` (fg-001): ledger v1→v2, receipt hash `c7fbb209020f…` → `8813b1c13357…`, checkpoint `cp-20261228-110105`, call `pc-011` (status `forgiven` upserted to y2026, `forgiven_count 1`). `undo forgive` restores the checkpoint by design and is covered by the mock E2E (`scripts/e2e-mock.sh`). |
 | Nightly Sprites automation | ✅ `krampus-nightly` · cron `59 23 * * *` Asia/Seoul · exec `after: sleep_if_woken` · timeout 600 s · next run `2026-12-28T14:59:00Z` = 23:59 KST |
-| Live Control Room (per-service URL) | 🔒 `https://http--krampus-1--default--mg-444.sprites.app` — **authenticated** (`PUT /v1/sprites/krampus-1` `url_settings.auth = "sprite"`, 2026-12-28 18:55 KST). Anonymous `curl` → **HTTP 302** to `https://sprites.dev/auth/sprite`. The page will be made public again only after the public-only re-run. |
-| Live evidence bundle | Kept outside the repo (`state/evidence/fly-20261228/` on the operator machine): `ledger-summary.json`, `calls.jsonl`, `raw/`, `verify.txt`, `forgive.txt`, `undo.txt`, `connectors.txt`, `sprite.txt`, `automation.json`, screenshots. Not published while quarantined. |
-| Privacy fix (2026-12-28) | C1: `visibility=public` + `private === false` filter in `src/github-live.ts`; `SV1` now measures **anonymous** reachability (`checkPublicLink`: HEAD github.com without auth, login redirect = not public); private-exposing screenshots and demo video removed from the repo (history rewrite needs owner approval). |
+| Live Control Room (per-service URL) | 🌐 `https://http--krampus-1--default--mg-444.sprites.app` — **public** (`PUT /v1/sprites/krampus-1` `url_settings.auth = "public"`, 2026-12-28 20:02 KST, after the public-only scan). Anonymous `curl` → **HTTP 200** (105,378 B, sha256 `c1a02d7f…`); `https://krampus-1-capeo.sprites.app/` → HTTP 200 same bytes; `/evidence/…pc-006-documents-search.json` → HTTP 200. |
+| Live evidence bundle | `/home/sprite/krampus`: `ledger.json` (v2, 90,391 B) · `public/index.html` (105,378 B) + `public/evidence/` 11 digests · `evidence/calls.jsonl` + `raw/` · `checkpoints/cp-20261228-110105*` · `logs/otel.jsonl`. The pre-fix (quarantined) runtime dirs were backed up outside the repo to `/home/sprite/backup-pre-public-20261228/` and removed before the re-run. Scan of the published files: private repo names 0 · retired product name 0 · emails 0 · secrets 0. |
+| Privacy fix (2026-12-28) | C1: `visibility=public` + `private === false` filter in `src/github-live.ts`; `SV1` now measures **anonymous** reachability (`checkPublicLink`: HEAD github.com without auth, login redirect = not public); private-exposing screenshots and demo video removed from the repo; **history rewritten 19:52 KST**: `git filter-repo` removed `docs/screenshots/live` + `docs/demo/krampus-demo.mp4` from all 8 commits and replaced the two private repository names and one product name with neutral placeholders (author and committer kept as `Mingyun Chae <…@gmail.com>`), force-pushed; whole history re-check: 0 hits. |
+| Live screenshots · demo video v2 | ✅ 17 PNG in [`docs/screenshots/live/`](docs/screenshots/live/) (1440×900 · 1280×800 · 390×844 · 360×800 + panel crops, 2026-12-28 20:02 KST) · [`docs/demo/krampus-demo.mp4`](docs/demo/krampus-demo.mp4) — 90.4 s · 1280×720 · H.264 high yuv420p · 25 fps · 5.0 MB, recorded from the public-only Control Room. |
 | Honesty fix (2026-12-28) | C2: past years (2023–2025) are disclosed as **reconstructed** on P4 and in P7; `same_repo_score` now reads live RRF `_clauses` (normalised ≥ 0.90 of the 2-clause maximum) instead of comparing the 0.0328 RRF score with 0.6; docket label is `FLAGGED IN N YEARS (…)`. |
 | Live-only fix (2026-12-28) | `parseSearchMatches` reads top-level fields and `_clauses` from the live Pinecone `2026-10` documents/search response (nested `fields`/`metadata` still supported). +regression test |
 
@@ -297,18 +301,24 @@ and the timeline FORGIVEN → UNDONE → FORGIVEN (`fg-001`, `cp-…-undo`, `fg-
 ## Docs
 
 - [Live verification checklist](docs/live-verification.md)
-- [90-second demo script](docs/demo-90s-script.md) — video v2 pending after the public-only re-run
+- [90-second demo script](docs/demo-90s-script.md) — video v2 recorded 2026-12-28 20:09 KST from the public Control Room
 - [Submission copy and checklist](docs/submission-draft.md)
+- [Demo video v2](docs/demo/krampus-demo.mp4) — 90.4 s · 1280×720 · H.264 (high, yuv420p) · 25 fps · 5.0 MB · sha256 `4df5c3afabab…` · recorded from the public-only live page (2026-12-28 20:01 KST state); silent, chapter 01–05 + captions C1–C5
+- [Live screenshots (17 PNG)](docs/screenshots/live/) — captured 2026-12-28 20:02 KST from the public-only Control Room (1440×900, 1280×800, 390×844, 360×800 + panel crops), no MOCK banner, private repository names 0
+  - [live-control-room-1440x900.png](docs/screenshots/live/live-control-room-1440x900.png)
+  - [live-control-room-390x844.png](docs/screenshots/live/live-control-room-390x844.png)
+  - [live-coal-receipt-1440x900.png](docs/screenshots/live/live-coal-receipt-1440x900.png)
+  - [live-forgive-1440x900.png](docs/screenshots/live/live-forgive-1440x900.png)
 - [Mock screenshots](docs/screenshots/) — captured from `examples/mock-run` (MOCK RUN) at 1440×900 and 390×844 on 2026-12-26, before the 2026-12-28 UX pass.
   - [control-room-1440x900.png](docs/screenshots/control-room-1440x900.png)
   - [control-room-390x844.png](docs/screenshots/control-room-390x844.png)
   - [coal-receipt-1440x900.png](docs/screenshots/coal-receipt-1440x900.png)
   - [forgive-flow-390x844.png](docs/screenshots/forgive-flow-390x844.png)
 
-> The 2026-12-28 live screenshots (12 PNG) and the first 90-second demo video were removed from this
-> repository on 2026-12-28 because they showed repository names from the quarantined live ledger.
-> They remain in older commits until the owner approves a history rewrite. New live screenshots and
-> video v2 will be captured from the public-only re-run.
+> The first live screenshots (12 PNG, 17:14 KST) and demo video v1 (90.5 s) showed repository names
+> from the quarantined ledger; they were removed from the repo and from all git history by the
+> 2026-12-28 19:52 KST `git filter-repo` rewrite. The files above are new, captured after the
+> public-only re-run.
 
 ---
 
@@ -323,15 +333,22 @@ and the timeline FORGIVEN → UNDONE → FORGIVEN (`fg-001`, `cp-…-undo`, `fg-
 - 2026-12-26 evening — adapter resilience pass (working tree, committed after).
 - 2026-12-27 00:27 KST — `96a0c58` resilience & embedding layer, live connector path, Control Room render,
   submission docs (100 tests).
-- 2026-12-28 17:00–17:14 KST — **live run**: GitHub OAuth + Pinecone BYOK connectors, Sprite `krampus-1`,
-  real Pinecone index `krampus` (managed, aws us-east-1), live audit (`SELF-GRADE 8/8 PASS`), live
-  forgive → undo, nightly 23:59 KST automation. Live-only fix: `parseSearchMatches` reads top-level
-  fields from the `2026-10` search response.
+- 2026-12-28 17:00–17:14 KST — first live run (later quarantined: pre-fix adapter, private repos included).
+- 2026-12-28 17:30–17:50 KST — 90-second demo video v1 and public URL (superseded 19:00 KST).
 - 2026-12-28 19:00 KST — **privacy & honesty repair**: Control Room locked (`auth = sprite`), C1 public-only
   filter + anonymous SV1, C2 RRF score anchor + reconstruction disclosure, M1–M6 fixes (SV6 per run,
   archive plans, undo checkpoint id, self-grade refresh on undo, TOC/summary/P5 folding, contrast,
   README). 112 tests.
-- Timeline: 12-29..12-30 public-only re-run and new screenshots/video → 12-31/01-01: final submission.
+- 2026-12-28 19:51 KST — `mg-mg-mg/alchemy-university` made public (anonymous HTTP 200); no other previously private repository was opened.
+- 2026-12-28 19:52 KST — **history rewrite** (`git filter-repo`): `docs/screenshots/live` and
+  `docs/demo/krampus-demo.mp4` removed, the private repository names and product name replaced in all commits,
+  force-pushed (`c269811` → `21ebb01`), author kept.
+- 2026-12-28 19:54–20:01 KST — **public-only live re-run** on Sprite `krampus-1`: 2 naughty · 52 nice · 14 excluded ·
+  `REPEAT OFFENDER ×3` (alchemy-university, archive plan) · `SELF-GRADE 8/8 PASS` · private repos 0 →
+  `forgive n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7` → ledger v2 · **1 FORGIVEN**.
+- 2026-12-28 20:02 KST — Control Room public again (anonymous HTTP 200), 17 live screenshots; 20:09 KST —
+  demo video v2 (90.4 s, 1280×720, H.264).
+- Timeline: 12-29..12-30 final review → 12-31/01-01: X post + official form (owner's decision).
 
 ---
 
@@ -396,7 +413,8 @@ src/
 fixtures/mock-github.json  fictional 2023–2026 GitHub snapshot used by MOCK=1 and the tests
 examples/mock-run/         committed MOCK RUN output (ledger, page, evidence, otel log)
 scripts/e2e-mock.sh        isolated audit, verify, forgive, undo and re-forgive
-docs/                      live verification, demo script, submission draft, mock screenshots
+docs/                      live verification, demo script, submission draft, mock screenshots,
+                           live screenshots (docs/screenshots/live/), demo video (docs/demo/krampus-demo.mp4)
 test/                      112 tests (bun:test) including rules, repeat, resurrection, self-grade,
                            forgive, audit, gateway, resilience, adapters, render
 ```

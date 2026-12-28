@@ -1,11 +1,10 @@
 # Hack-mas 2026 submission draft
 
-> Updated 2026-12-28 19:00 KST after the privacy/honesty repair (C1·C2·M1–M6).
-> Evidence: local evidence bundle (not committed) · [live verification](live-verification.md) §5.
-> **Quarantine notice:** the 17:14 live ledger was built before the `visibility=public` filter and is
-> not usable for submission. Numbers below are marked where they come from that quarantined run and
-> must be replaced by the public-only re-run (next step). The Control Room is locked again
-> (`auth = sprite`) until that run is done.
+> Updated 2026-12-28 20:10 KST — every number below is from the **public-only live re-run**
+> (2026-12-28 19:54–20:01 KST). Evidence: [live verification](live-verification.md) §5b.
+> The 17:14 quarantined run is superseded; its leaking media were removed from the repo and from
+> all git history (19:52 KST `git filter-repo`). The Control Room is **public** again
+> (anonymous HTTP 200, 20:02 KST). Nothing in this file has been posted or submitted yet.
 
 ## Form fields
 
@@ -29,26 +28,26 @@ The Pinecone BYOK connector stores receipts by year (y2023–y2026) and answers 
 Krampus picks one open repeat offender for three 30-minute sessions and drafts an issue for me to review (it never opens issues). Eight self-checks grade the evidence and the receipt from measured values only.
 
 **Live run on 2026-12-28 (KST)** — Fly.io Sprite `krampus-1` (org `mg-444`, Free plan), GitHub OAuth + Pinecone BYOK connectors:
-- ⚠️ First live run (17:00–17:14 KST) is **quarantined** (it included private repositories before the `visibility=public` filter existed). The figures below describe that run only and must be replaced by the public-only re-run: `SELF-GRADE 8/8 PASS`, 54 naughty · 58 nice · 125 excluded · 9 repeat offenders · badge `REPEAT OFFENDER ×4`, adapters `github: ok · oauth-connector · 242 requests · 0 failures` · `pinecone: ok · documents · 168 requests · 0 failures`, Pinecone index `krampus` (managed, aws us-east-1).
-- Live forgive → undo (mechanism verified): forgive bumped v1 → v2 and moved the receipt hash; `undo forgive` restored v1 with the **identical** receipt hash. Item id and repo name are withheld.
+- **Public-only re-run (19:54–20:01 KST):** `SELF-GRADE 8/8 PASS` · 2 naughty → 1 after forgive · 52 nice · 14 excluded (15 after forgive) · 1 repeat offender · badge **`REPEAT OFFENDER ×3`** on `mg-mg-mg/alchemy-university` (FLAGGED IN 3 YEARS, 2024–2026; archive plan, 3 × 30 min) · adapters `github: ok · oauth-connector · 134 requests · 0 failures` · `pinecone: ok · documents · 10 requests · 0 failures` · SV1 54/54 anonymous evidence links · private repositories **0** · Pinecone index `krampus` (managed, aws us-east-1) · $0.00.
+- `krampus forgive n:mg-mg-mg/krampus-demo-sandbox:commit:b39c2b7` (20:01 KST): ledger v1→v2, receipt hash `c7fbb209020f…` → `8813b1c13357…`, checkpoint `cp-20261228-110105`, call `pc-011` (y2026 `forgiven` upsert, `forgiven_count 1`); page shows `FORGIVEN 1` and `SELF-GRADE 8/8 PASS` after the forgive.
 - Nightly automation `krampus-nightly`: cron `59 23 * * *` Asia/Seoul, exec `after: sleep_if_woken`; next run 23:59 KST.
-- Public-only re-run: pending (public repos currently yield 0 naughty candidates — see the Step 2 plan in the handoff report).
+- History rewrite (19:52 KST): `git filter-repo` removed the quarantined screenshots/video from all 8 commits and replaced the private repository names and product name with neutral placeholders; force-pushed `c269811` → `21ebb01`, author kept.
 
 **Code** · https://github.com/mg-mg-mg/krampus
-**Live** · `https://http--krampus-1--default--mg-444.sprites.app/` — **locked** (`auth = sprite`, anonymous → HTTP 302) since 2026-12-28 18:55 KST; it will be made public again only after the public-only re-run.
-**Demo video** · v1 withdrawn from the repo (it showed quarantined repo names); v2 to be recorded after the re-run.
+**Live** · https://http--krampus-1--default--mg-444.sprites.app/ — **public** (anonymous `curl` → HTTP 200, 105,378 B, 2026-12-28 20:02 KST)
+**Demo video** · `docs/demo/krampus-demo.mp4` in the repo (90.4 s · 1280×720 · H.264 · 5.0 MB, recorded from the public-only live page) — public upload URL pending (YouTube/X)
 
 ## Share drafts
 
-> **Before posting:** replace the quarantined-run numbers below with the public-only re-run numbers, attach the v2 video, and make sure the Control Room is public again. Nothing here has been posted.
+> **Before posting:** attach the v2 video, replace `[DEMO VIDEO URL]` with its upload link, and confirm the Control Room is still public (it is: anonymous HTTP 200, 20:02 KST). Nothing here has been posted.
 
-Replace the placeholders before posting. Keep `Live setup pending` out of the post — the live run is done (see [live verification](live-verification.md)). Label any video footage as live Sprite or local fixture.
+Keep `Live setup pending` out of the post — the live run is done (see [live verification](live-verification.md)). Label any video footage as live Sprite or local fixture.
 
 ### X
 
-Santa checks his list twice. Krampus checks every year: Official Coal Receipts for stale public GitHub work — REPEAT OFFENDER receipts from Pinecone, self-grade 8/8 on a Fly.io Sprite. [PUBLIC CONTROL ROOM URL] https://github.com/mg-mg-mg/krampus [DEMO VIDEO URL] @flydotio
+Santa checks his list twice. Krampus checks every year: Official Coal Receipts for stale public GitHub work — 1 naughty, 52 nice, REPEAT OFFENDER ×3, FORGIVEN 1, self-grade 8/8 on a Fly.io Sprite. https://http--krampus-1--default--mg-444.sprites.app/ https://github.com/mg-mg-mg/krampus [DEMO VIDEO URL] @flydotio
 
-(Recount the weighted length before posting: URLs count ~23 each. Both URLs are placeholders until the public-only re-run and video v2 are ready.)
+(Recount the weighted length before posting: URLs count ~23 each. `[DEMO VIDEO URL]` is the only remaining placeholder.)
 
 ### Bluesky
 
@@ -72,16 +71,16 @@ Built for Hack-mas with @flydotio. [DEMO VIDEO] [REPO]
 
 - URL · https://docs.google.com/forms/d/e/1FAIpQLSfyfa0GMCBakU0rt54H54aFKYaVroS7R0yL96fNtbItREuRxg/viewform — “Hackmas: submit your agent”, linked from https://fly.io/hackmas/ (“How to submit” / `#hackmas-submit`). Due 11:59 PM Pacific, January 1; winners by January 7.
 - Fields · (1) Google account email (prefilled) · (2) Fly.io account email if different · (3) **What is your agent called?** \* · (4) **What does your agent do? A sentence or two is perfect.** \* · (5) **Which Sprites connector (or connectors) did you use?** \* · (6) Is there anything else you'd like the judges to know?
-- Answers to prepare: (3) `Krampus` · (4) the One-line pitch above · (5) `GitHub OAuth connector and Pinecone API-key connector (Sprites connectors)` · (6) code link `https://github.com/mg-mg-mg/krampus`, live Control Room URL (public again after the re-run), demo video link, `SELF-GRADE 8/8 PASS` from the public-only live run.
+- Answers to prepare: (3) `Krampus` · (4) the One-line pitch above · (5) `GitHub OAuth connector and Pinecone API-key connector (Sprites connectors)` · (6) code link `https://github.com/mg-mg-mg/krampus`, live Control Room `https://http--krampus-1--default--mg-444.sprites.app/` (public), demo video link (upload pending), `SELF-GRADE 8/8 PASS` and `REPEAT OFFENDER ×3` from the public-only live run (2026-12-28 19:54–20:01 KST).
 
 ## Submission checklist
 
 Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and submission.
 
 - [x] Built during Hack-mas. First commit `41f447b` at `2026-12-26T17:18:46+09:00`.
-- [ ] Demonstrate the agent running on Fly.io Sprites. First live run `run-20261228-1713` was `SELF-GRADE 8/8 PASS` but is quarantined (private repos); public-only re-run pending.
-- [x] Prove at least one Sprites connector. Both GitHub OAuth and Pinecone BYOK captured (`connectors.txt`, `run.adapters`, P5 call log). Credentials stay in the gateway.
-- [ ] Submit a working code link, demo link and the one- or two-sentence description. (Code link ready; demo video v1 withdrawn — v2 after the re-run; upload URL pending.)
+- [x] Demonstrate the agent running on Fly.io Sprites. Public-only re-run `run-20261228-1954` + forgive `run-20261228-2001`: `SELF-GRADE 8/8 PASS`, private repos 0, anonymous HTTP 200 (the 17:14 run is superseded).
+- [x] Prove at least one Sprites connector. Both GitHub OAuth and Pinecone BYOK captured (`run.adapters`, P5 call log pc-001–pc-011). Credentials stay in the gateway.
+- [ ] Submit a working code link, demo link and the one- or two-sentence description. (Code link ready; demo video v2 is in the repo at `docs/demo/krampus-demo.mp4`; upload URL pending.)
 - [ ] Publish one share post with a short demo and tag @flydotio. Save the post link.
 - [ ] Confirm one entry per developer and compliance with the Fly.io Terms of Service.
 - [x] Use team **mg_nomad / Independent**. Omit company affiliations and personal contact info from public copy.
@@ -104,7 +103,6 @@ Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and s
 
 ## Still unverified
 
-- Demo video v1 was withdrawn (quarantined names); v2 and its public URL are pending the public-only re-run. Official form URL confirmed (Google Form above); submission not sent.
-- The live Control Room is **locked** (`url_settings.auth = "sprite"`; anonymous `curl` → HTTP 302) since 2026-12-28 18:55 KST. Re-open it only after the public-only re-run and a fresh anonymous check.
-
+- Demo video v2 is in the repo (`docs/demo/krampus-demo.mp4`); its public upload URL (YouTube/X) is still pending. Official form URL confirmed (Google Form above); submission not sent. X post not published.
+- The live Control Room is **public** (`url_settings.auth = "public"`, 20:02 KST 2026-12-28; anonymous `curl` → HTTP 200). Re-check the anonymous 200 right before posting.
 - Pinecone billing page not inspected (API key + index work; Starter plan is $0 by price page; no card was entered during this work).
