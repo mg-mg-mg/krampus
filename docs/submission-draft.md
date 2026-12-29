@@ -37,7 +37,7 @@ Krampus picks one open repeat offender for three 30-minute sessions and drafts a
 - History rewrite (19:52 KST): `git filter-repo` removed the quarantined screenshots/video from all 8 commits and replaced the private repository names and product name with neutral placeholders; force-pushed `c269811` → `21ebb01`, author kept.
 
 **Code** · https://github.com/mg-mg-mg/krampus
-**Live** · https://http--krampus-1--default--mg-444.sprites.app/ — **public** (anonymous `curl` → HTTP 200, 105,378 B, 2026-12-28 20:02 KST)
+**Live** · https://http--krampus-1--default--mg-444.sprites.app/ — **public** (anonymous `curl` → HTTP 200, 113,517 B, 2026-12-29 11:05 KST, page rewritten by the 23:59 KST automatic run `run-20261228-2359`; ledger v2 unchanged — `SELF-GRADE 8/8 PASS · REPEAT OFFENDER ×3 · FORGIVEN 1`)
 **Demo video** · `docs/demo/krampus-demo.mp4` in the repo (90.4 s · 1280×720 · H.264 · 5.0 MB, recorded from the public-only live page) — YouTube unlisted https://youtu.be/5qqzk4mRhCs (channel 222countries) · also attached to the X post
 
 ## Share drafts
@@ -118,6 +118,7 @@ Use the [official Hack-mas rules](https://fly.io/hackmas/) for eligibility and s
 ## Still unverified
 
 - Demo video v2: YouTube unlisted https://youtu.be/5qqzk4mRhCs (anonymous oEmbed HTTP 200 — private videos return 401; anonymous embed page HTTP 200; anonymous watch page hits YouTube's datacenter-IP bot check, not a privacy error). X post live 20:26 KST.
-- The live Control Room is **public** (`url_settings.auth = "public"`, 20:02 KST 2026-12-28; anonymous `curl` → HTTP 200, 105,378 B; re-checked 20:27 KST → HTTP 200, 105,378 B).
+- The live Control Room is **public** (`url_settings.auth = "public"`, 20:02 KST 2026-12-28; anonymous `curl` → HTTP 200; 2026-12-29 11:05 KST → HTTP 200, 113,517 B after the 23:59 automatic run).
+- **Resubmission check (2026-12-29 11:04 KST)**: the live Google Form confirmation shows only "Submit another response" (no "Edit your response" — response editing is off), and the Hack-mas rules do not state edit/resubmit (only "multiple projects → separate submission for each one"). The submitted response was not touched; pre-deadline fixes go into the linked repo and live URL in place. Question 10's numbers (`8/8 PASS · REPEAT OFFENDER ×3 · FORGIVEN 1`) still match the live page after the 23:59 run.
 - No emailed confirmation from the Google Form was checked; the recorded-response screen (`submission-confirmed.png`) is the evidence.
 - Pinecone billing page not inspected (API key + index work; Starter plan is $0 by price page; no card was entered during this work).

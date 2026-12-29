@@ -257,16 +257,22 @@ describe("Control Room render", () => {
       const { result } = await auditMock(root);
       const html = result.html;
       expect(html).not.toMatch(/<script/i);
-      expect(html).not.toMatch(/<link\b/i);
+      // The single <link> is the inline data-URI favicon: no external request.
+      const linkTags = html.match(/<link\b[^>]*>/gi) ?? [];
+      expect(linkTags).toHaveLength(1);
+      expect(linkTags[0]).toMatch(/^<link rel="icon" href="data:image\/svg\+xml,[^"<>]+">$/);
       expect(html).not.toMatch(/@import/i);
       expect(html).not.toMatch(/<img\b/i);
       expect(html).not.toMatch(/url\(\s*["']?https?:/i);
       expect(html).not.toMatch(/<iframe/i);
-      // Every href is either a github permalink, the repo URL, an in-page panel anchor, or a relative evidence digest.
+      // Every href is either a github permalink, the repo URL, an in-page panel anchor, a relative evidence digest, or the inline icon.
       for (const match of html.matchAll(/href="([^"]+)"/g)) {
         const href = match[1] ?? "";
         const allowed =
-          href.startsWith("https://github.com/") || href.startsWith("evidence/") || /^#p[1-8]$/.test(href);
+          href.startsWith("https://github.com/") ||
+          href.startsWith("evidence/") ||
+          /^#p[1-8]$/.test(href) ||
+          href.startsWith("data:image/svg+xml,");
         expect(allowed, `unexpected href ${href}`).toBe(true);
       }
       expect(Buffer.byteLength(html, "utf8")).toBeLessThan(150 * 1024);

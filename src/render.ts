@@ -13,6 +13,9 @@ export { kstDate, kstStamp, kstTime } from "./time.ts";
 const REPO_URL = "https://github.com/mg-mg-mg/krampus";
 const SPRITE_LEDGER = "/home/sprite/krampus/ledger.json";
 const SPRITE_EVIDENCE = "/home/sprite/krampus/evidence/";
+/** Self-contained coal-lump favicon (no network request; stops the /favicon.ico 404). */
+const ICON_HREF =
+  "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20rx='3'%20fill='%2317171E'/%3E%3Ccircle%20cx='8'%20cy='8.5'%20r='4.5'%20fill='%23101016'%20stroke='%23FF3B30'%20stroke-width='1.5'/%3E%3C/svg%3E";
 
 export function esc(value: string): string {
   return value
@@ -146,6 +149,7 @@ header.head{display:flex;gap:18px;align-items:flex-start;padding:10px 0 4px}
 .receipt{background:var(--ivory);color:var(--ink);border-color:var(--ink)}
 .receipt::after{content:"";position:absolute;left:2px;right:2px;bottom:-7px;height:7px;background:linear-gradient(to bottom right,var(--ivory) 50%,transparent 50%),linear-gradient(to bottom left,var(--ivory) 50%,transparent 50%);background-size:12px 7px}
 .receipt a{color:var(--ink)}
+.receipt .age{color:var(--ink)}
 .receipt h2{color:var(--ink)}
 .receipt h2 .pno{color:var(--ink);background:var(--ember);padding:0 6px}
 .receipt-head{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:flex-start}
@@ -173,7 +177,8 @@ header.head{display:flex;gap:18px;align-items:flex-start;padding:10px 0 4px}
 .headline.fail{color:var(--ember)}
 .p2top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:8px}
 details{margin-top:4px}
-details summary{cursor:pointer;color:var(--frost);text-decoration:underline}
+details summary{cursor:pointer;color:var(--frost);text-decoration:underline;padding:2px 0}
+details summary:focus-visible{outline:3px solid var(--phosphor);outline-offset:2px}
 pre{background:#000;color:var(--ivory);padding:10px;overflow-x:auto;font-size:12.5px;white-space:pre-wrap;word-break:break-word;margin:6px 0}
 .row{border-top:1px solid #24242c;padding:10px 0}
 .row:first-child{border-top:0}
@@ -798,12 +803,21 @@ export function renderControlRoom(ledger: Ledger): string {
     </div>
   </header>`;
   const ticker = `OFFICIAL COAL RECEIPT · NIGHTLY AT 23:59 KST · LAST RUN ${kstStamp(ledger.run.started_at)} · NO APPEALS, ONLY EVIDENCE`;
+  const counts = ledger.receipt.counts;
+  const description = `${counts.naughty} naughty · ${counts.nice} nice · ${counts.excluded} excluded · ${counts.forgiven} forgiven · SELF-GRADE ${ledger.self_verification.passed}/${ledger.self_verification.total} — Official Coal Receipts for unfinished public GitHub work, repeat offenders across years in Pinecone, reversible forgive.`;
 
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="description" content="${esc(description)}">
+<meta property="og:title" content="Krampus Control Room — ${esc(ledger.receipt.id)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:type" content="website">
+<link rel="icon" href="${esc(ICON_HREF)}">
 <title>Krampus Control Room — ${esc(ledger.receipt.id)}</title>
 <style>${CSS}</style>
 </head>

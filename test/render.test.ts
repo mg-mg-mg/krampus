@@ -108,11 +108,30 @@ test("P5 shows the latest run and folds earlier runs into HISTORY (not graded); 
 
 test("the updated page stays self-contained and within the size and secret limits", () => {
   const html = renderControlRoom(ledger);
-  expect(html).not.toMatch(/<(script|link|img|iframe)\b|@import|url\(\s*["']?https?:/i);
+  expect(html).not.toMatch(/<(script|img|iframe)\b|@import|url\(\s*["']?https?:/i);
+  // the only <link> is the self-contained data-URI favicon (no network request).
+  const linkTags = html.match(/<link\b[^>]*>/g) ?? [];
+  expect(linkTags.length).toBe(1);
+  expect(linkTags[0]).toMatch(/^<link rel="icon" href="data:image\/svg\+xml,[^"<>]+">$/);
   for (const match of html.matchAll(/href="([^"]*)"/g)) {
     const href = match[1] ?? "";
-    expect(/^(https:\/\/github\.com\/|evidence\/|#p[1-8]$)/.test(href), `unexpected href ${href}`).toBe(true);
+    expect(
+      /^(https:\/\/github\.com\/|evidence\/|#p[1-8]$|data:image\/svg\+xml,)/.test(href),
+      `unexpected href ${href}`,
+    ).toBe(true);
   }
   expect(Buffer.byteLength(html)).toBeLessThanOrEqual(150 * 1024);
   expect(html).not.toMatch(/api-key|authorization|PINECONE_API_KEY|conn_/i);
+});
+
+test("receipt evidence copy is readable on ivory, summaries show focus, and the head is hardened", () => {
+  const html = renderControlRoom(ledger);
+  // the TOP EVIDENCE description (.age) sits on the ivory receipt; it must not inherit ivory-on-ivory.
+  expect(html).toContain(".receipt .age{color:var(--ink)}");
+  expect(html).toContain("details summary:focus-visible{outline:3px solid var(--phosphor);outline-offset:2px}");
+  expect(html).toContain(
+    "http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'\"",
+  );
+  expect(html).toContain('<meta name="referrer" content="no-referrer">');
+  expect(html).toContain('<meta name="description" content="');
 });

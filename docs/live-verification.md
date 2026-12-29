@@ -143,7 +143,7 @@ Pinecone call log. Record sanitized GitHub request results from gateway diagnost
 > run's calls (`run.call_ids`) and earlier runs fold into P5 `HISTORY (not graded)`; `run.repo_scope`
 > records the 40-repo activity cap. These numbers (SV6 841/841 etc.) belong to the superseded ledger.
 
-## 5b. Public-only re-run — 2026-12-28 19:54–20:02 KST (current live state)
+## 5b. Public-only re-run — 2026-12-28 19:54–20:02 KST (superseded by §5c)
 
 Old runtime data (`ledger.json`, `public/`, `evidence/`, `checkpoints/`, `logs/`) was copied to
 `/home/sprite/backup-pre-public-20261228/` and removed, the Sprite checkout was reset to `21ebb01`
@@ -165,6 +165,33 @@ anonymous HTTP 200). The day before, `mg-mg-mg/krampus-demo-sandbox` was created
 | screenshots | `docs/screenshots/live/` — 17 PNG | 1440×900 · 1280×800 · 390×844 · 360×800 + panel crops → no horizontal scroll, `REPEAT OFFENDER ×3`, `FORGIVEN 1`, `SELF-GRADE 8/8 PASS`, no MOCK banner |
 | demo video v2 | `docs/demo/krampus-demo.mp4` | 90.4 s · 1280×720 · H.264 high yuv420p · 25 fps · 5.0 MB · recorded from the public page (2026-12-28 20:01 KST state) |
 | cost | Sprites Free plan + Pinecone Starter | $0.00 (no card) |
+
+## 5c. First automatic run — 2026-12-28 23:59 KST (current live state)
+
+`krampus-nightly` woke the sleeping Sprite at 23:59:01 KST and ran
+`./krampus audit --trigger automation --explain --verify --ledger /home/sprite/krampus/ledger.json`
+(run `run-20261228-2359`, 69,183 ms, 7/7 steps ok). Checked anonymously 2026-12-29 11:05 KST.
+
+| Step | Result |
+|---|---|
+| checkpoint | `cp-20261228-145901` (`pre-run`, v2 → v2) |
+| verdicts | unchanged — ledger v2 → v2 (same input, same hash) · 1 naughty · 52 nice · 15 excluded · 1 forgiven · 1 repeat offender · `REPEAT OFFENDER ×3` · `FORGIVEN 1` |
+| grade | `SELF-GRADE 8/8 PASS` — SV1 54/54 · SV2 0/2 · SV3 reproducible · SV4 15/15 · SV5 1/1 · SV6 10/10 (this run: `pc-012`–`pc-021`; y2024/y2025 hits `pc-017`, `pc-018`) · SV7 0 · SV8 0/224 |
+| adapters | github ok · oauth-connector · 134 requests · 0 retries · 0 failures · rate limit 4,759 · pinecone ok · documents · 10 requests · 0 retries · 0 failures |
+| page | anonymous `curl` → **HTTP 200**, 113,517 B, sha256 `ad41850a8c580217ee3e59a46409bf7ea4043bd74ed23c1d3651230e4014803f` · 21 evidence digests linked (`pc-001`–`pc-021`, all HTTP 200) |
+| scan (2026-12-29 11:05 KST) | `public/index.html` + 21 `public/evidence/*.json`: private repository names 0 · emails 0 · `pcsk_` / `ghp_` / `github_pat_` / `Bearer` / `api-key` 0 · retired product name 0. Only `public/index.html` and `public/evidence/*.json` are served (`/ledger.json`, `/logs/otel.jsonl`, `/evidence/raw/*`, `/checkpoints/*` → 404) |
+| next run | 2026-12-29 23:59 KST |
+
+## 5d. Pre-submission audit — 2026-12-29 (source fix, local)
+
+Read-only audit with the new skills (Cloudflare security-audit guidance mode, impeccable 4.13.22, emilkowalski skills) before the Hack-mas deadline. Measured on the live page and the repo at `3e1e5c3`:
+
+- **P1 TOP EVIDENCE text was invisible** — `span.age` (ivory `#F4ECD8`) on the ivory receipt (`#F4ECD8`) = contrast **1.00:1** (desktop + mobile). Now `.receipt .age{color:var(--ink)}` → **14.78:1**.
+- **`<details><summary>` keyboard focus was invisible** — UA default `auto 1px rgb(16,16,16)` on `#17171E` = **1.07:1** (WCAG 2.4.7), while links had a 3 px phosphor ring. Now `details summary:focus-visible{outline:3px solid var(--phosphor);outline-offset:2px}` (13.38:1) and summaries are 26 px tall (was 22 px, WCAG 2.5.8).
+- **Head hardening** — CSP meta `default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'`, `referrer no-referrer`, description + Open Graph tags, and a data-URI SVG favicon (removes the `/favicon.ico` 404; still 1 request, 0 external).
+- **Unchanged positives** — 0 inline scripts / 0 `on*` handlers; every GitHub-sourced string goes through `esc()` and every link is restricted to `https://github.com/`; zod enums guard every non-escaped numeric/enum interpolation; repo history has 0 private names / 0 retired product name / 0 secrets; 10 commits all authored/committed by `Mingyun Chae`.
+- Tests: **113 pass**, typecheck + lint + fmt clean. After the source fix the page must be re-rendered on the Sprite (`krampus render --ledger /home/sprite/krampus/ledger.json --out /home/sprite/krampus/public/index.html`) so the live HTML carries the fix.
+- **Form resubmission**: the Hack-mas Google Form has response editing disabled (confirmation shows only "Submit another response", no "Edit your response") and the rules do not state edit/resubmit. The form response was not touched; the linked repo and live URL are improved in place before the deadline.
 
 ## 6. Exit criteria (과락 ② satisfied)
 
